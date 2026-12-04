@@ -12,7 +12,11 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@icons-pack/react-simple-icons": "^13.16.0",
     "astro": "^7.4.14",
     "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
   }
 }
