@@ -1,38 +1,112 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
 const groups = [
-  { title: 'Development', items: ['Frontend and UI/UX', 'Backend and APIs', 'Web security', 'Astro, JavaScript, TypeScript'] },
-  { title: 'AI and data', items: ['Python', 'Neural networks', 'AI integration in products', 'Data handling'] },
-  { title: 'Design and media', items: ['Graphic design', 'Video editing', 'Motion graphics', 'Photoshop, Illustrator, Premiere Pro, After Effects'] },
+  {
+    title: "Development",
+    items: [
+      "Frontend and UI/UX",
+      "Backend and APIs",
+      "Web security",
+      "Astro, JavaScript, TypeScript",
+    ],
+  },
+  {
+    title: "AI and data",
+    items: [
+      "Python",
+      "Neural networks",
+      "AI integration in products",
+      "Data handling",
+    ],
+  },
+  {
+    title: "Design and media",
+    items: [
+      "Graphic design",
+      "Video editing",
+      "Motion graphics",
+      "Photoshop, Illustrator, Premiere Pro, After Effects",
+    ],
+  },
 ];
 ---
-<Layout title="About | Riviru Manthilake" description="About Riviru Manthilake, a full-stack developer and creative from Sri Lanka.">
+
+<Layout
+  title="About • Riviru Manthilake"
+  description="About Riviru Manthilake, a full-stack developer and creative from Sri Lanka."
+>
   <section class="page container">
-    <p class="eyebrow enter"><b>02</b> About</p>
-    <h1 class="page-title enter" style="--d:.08s">Developer and <span class="grad-text">creative</span></h1>
+    <p class="eyebrow enter">
+      <b>02</b> About
+    </p>
+    <h1 class="page-title enter" style="--d:.08s">
+      Developer and <span class="grad-text">creative</span>
+    </h1>
     <p class="lead enter" style="--d:.16s">
       <!-- TODO: replace with your own story -->
-      I'm Riviru Manthilake, based in Sri Lanka. I build web products from the interface to the API, care about security, and work with Python and neural networks. I also design graphics and edit videos, so a project can come from one person from idea to launch.
+      I'm Riviru Manthilake, based in Sri Lanka. I build web products from the
+      interface to the API, care about security, and work with Python and neural
+      networks. I also design graphics and edit videos, so a project can come
+      from one person from idea to launch.
     </p>
 
     <div class="cards">
       {groups.map((g, i) => (
         <article class="box enter" style={`--d:${0.28 + i * 0.1}s`}>
           <h2>{g.title}</h2>
-          <ul>{g.items.map((it) => <li>{it}</li>)}</ul>
+          <ul>
+            {g.items.map((it) => (
+              <li>{it}</li>
+            ))}
+          </ul>
         </article>
       ))}
     </div>
 
-    <p class="enter" style="--d:.65s; margin-top:3rem"><a class="btn primary" href="/contact/">Work with me →</a></p>
+    <p class="enter" style="--d:.65s; margin-top:3rem">
+      <a class="btn primary" href="/contact/">
+        Work with me →
+      </a>
+    </p>
   </section>
 </Layout>
 
 <style>
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.4rem; margin-top: 3rem; }
-  .box { padding: 1.8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: border-color .5s var(--ease), transform .6s var(--ease); }
-  .box:hover { border-color: var(--orange); transform: translateY(-4px); }
-  h2 { font-size: 1.5rem; margin-bottom: 1rem; }
-  ul { list-style: none; display: grid; gap: .6rem; color: var(--muted); }
-  li::before { content: "✦"; margin-right: .6rem; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.4rem;
+    margin-top: 3rem;
+  }
+  .box {
+    padding: 1.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition:
+      border-color 0.5s var(--ease),
+      transform 0.6s var(--ease);
+  }
+  .box:hover {
+    border-color: var(--orange);
+    transform: translateY(-4px);
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  ul {
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+    color: var(--muted);
+  }
+  li::before {
+    content: "✦";
+    margin-right: 0.6rem;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 </style>

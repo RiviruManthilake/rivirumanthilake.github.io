@@ -1,32 +1,61 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import WorkCard from '../components/WorkCard.astro';
-import { getCollection } from 'astro:content';
+import Layout from "../layouts/Layout.astro";
+import WorkCard from "../components/WorkCard.astro";
+import { getCollection } from "astro:content";
 
-const items = (await getCollection('work')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const items = (await getCollection("work")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 const filters = [
-  { key: 'all', label: 'All' },
-  { key: 'post', label: 'Posts' },
-  { key: 'video', label: 'Videos' },
-  { key: 'website', label: 'Websites' },
-  { key: 'branding', label: 'Branding' },
+  { key: "all", label: "All" },
+  { key: "post", label: "Posts" },
+  { key: "video", label: "Videos" },
+  { key: "website", label: "Websites" },
+  { key: "branding", label: "Branding" },
 ];
 ---
-<Layout title="Work | Riviru Manthilake" description="Selected graphic design, video editing and web projects by Riviru Manthilake.">
-  <section class="page container">
-    <p class="eyebrow enter"><b>01</b> Portfolio</p>
-    <h1 class="page-title enter" style="--d:.08s">Selected <span class="grad-text">work</span></h1>
-    <p class="lead enter" style="--d:.16s">Websites, social posts, videos and branding. A lightbox with full details is coming next.</p>
 
-    <div class="filters enter" style="--d:.24s" role="group" aria-label="Filter work">
-      {filters.map((f) => <button class:list={['chip', { on: f.key === 'all' }]} data-filter={f.key}>{f.label}</button>)}
+<Layout
+  title="Work • Riviru Manthilake"
+  description="Selected graphic design, video editing and web projects by Riviru Manthilake."
+>
+  <section class="page container">
+    <p class="eyebrow enter">
+      <b>01</b> Portfolio
+    </p>
+    <h1 class="page-title enter" style="--d:.08s">
+      Selected <span class="grad-text">work</span>
+    </h1>
+    <p class="lead enter" style="--d:.16s">
+      Websites, social posts, videos and branding. A lightbox with full details
+      is coming next.
+    </p>
+
+    <div
+      class="filters enter"
+      style="--d:.24s"
+      role="group"
+      aria-label="Filter work"
+    >
+      {filters.map((f) => (
+        <button
+          class:list={["chip", { on: f.key === "all" }]}
+          data-filter={f.key}
+        >
+          {f.label}
+        </button>
+      ))}
     </div>
 
     <div class="grid">
       {items.map((w, i) => (
         <div class="item" data-type={w.data.type}>
           <div class="enter" style={`--d:${0.3 + i * 0.07}s`}>
-            <WorkCard title={w.data.title} type={w.data.type} cover={w.data.cover} />
+            <WorkCard
+              title={w.data.title}
+              type={w.data.type}
+              cover={w.data.cover}
+            />
           </div>
         </div>
       ))}
@@ -35,34 +64,56 @@ const filters = [
 </Layout>
 
 <style>
-  .filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: 2rem 0 2.5rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.4rem; }
-  .item { transition: opacity .45s var(--ease), transform .6s var(--ease); }
-  .item.out { opacity: 0; transform: scale(.93); }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 2rem 0 2.5rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.4rem;
+  }
+  .item {
+    transition:
+      opacity 0.45s var(--ease),
+      transform 0.6s var(--ease);
+  }
+  .item.out {
+    opacity: 0;
+    transform: scale(0.93);
+  }
 </style>
 
 <script>
   function initFilters() {
-    const bar = document.querySelector<HTMLElement>('.filters');
+    const bar = document.querySelector<HTMLElement>(".filters");
     if (!bar || bar.dataset.bound) return;
-    bar.dataset.bound = '1';
-    const items = Array.from(document.querySelectorAll<HTMLElement>('.item'));
-    bar.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('button');
+    bar.dataset.bound = "1";
+    const items = Array.from(document.querySelectorAll<HTMLElement>(".item"));
+    bar.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest("button");
       if (!btn) return;
-      bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+      bar
+        .querySelectorAll("button")
+        .forEach((b) => b.classList.toggle("on", b === btn));
       const key = btn.dataset.filter;
       items.forEach((it) => {
-        const show = key === 'all' || it.dataset.type === key;
+        const show = key === "all" || it.dataset.type === key;
         if (show) {
-          it.hidden = false; void it.offsetWidth; it.classList.remove('out');
+          it.hidden = false;
+          void it.offsetWidth;
+          it.classList.remove("out");
         } else {
-          it.classList.add('out');
-          setTimeout(() => { if (it.classList.contains('out')) it.hidden = true; }, 380);
+          it.classList.add("out");
+          setTimeout(() => {
+            if (it.classList.contains("out")) it.hidden = true;
+          }, 380);
         }
       });
     });
   }
-  document.addEventListener('astro:page-load', initFilters);
+  document.addEventListener("astro:page-load", initFilters);
   initFilters();
 </script>

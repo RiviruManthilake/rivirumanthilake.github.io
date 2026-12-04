@@ -1,35 +1,285 @@
 ---
+import Logo from "./Logo.astro";
+
 const year = new Date().getFullYear();
+
+const socials = [
+  { label: "Instagram", href: "https://instagram.com/YOUR_USERNAME" },
+  { label: "Behance", href: "https://behance.net/YOUR_USERNAME" },
+  { label: "GitHub", href: "https://github.com/RiviruManthilake" },
+];
 ---
+
 <footer class="footer">
   <div class="container">
-    <p class="eyebrow">Have a project in mind?</p>
-    <a class="big" href="mailto:your-email@example.com">
-      Let's build <span class="grad-text">something great</span> →
-    </a>
-    <div class="row">
-      <p>© {year} Riviru Manthilake</p>
-      <p class="links">
-        <!-- TODO: replace with your real links -->
-        <a href="mailto:your-email@example.com">Email</a>
-        <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://behance.net/" target="_blank" rel="noopener">Behance</a>
-        <a href="https://github.com/RiviruManthilake" target="_blank" rel="noopener">GitHub</a>
-      </p>
+    <!-- Contact CTA -->
+    <div class="footer-cta">
+      <div class="cta-content">
+        <p class="eyebrow">HAVE SOMETHING IN MIND?</p>
+        <h2>
+          Let's create something <span class="grad-text">remarkable.</span>
+        </h2>
+        <p class="cta-description">
+          Have a project, an idea, or just want to connect? My inbox is always
+          open.
+        </p>
+
+        <div class="actions">
+          <a class="btn primary" href="/contact/">
+            Get in touch →
+          </a>
+          <a class="btn ghost" href="/work/">
+            Explore my work
+          </a>
+        </div>
+      </div>
+
+      <div class="cta-decoration" aria-hidden="true">
+        ↗
+      </div>
+    </div>
+
+    <!-- Main footer -->
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo" aria-label="Home">
+          <Logo />
+        </a>
+
+        <p>
+          Engineering ideas into reality through technology, creativity and
+          innovation.
+        </p>
+      </div>
+
+      <div class="footer-column">
+        <span class="footer-heading">EXPLORE</span>
+        <a href="/">Home</a>
+        <a href="/about/">About</a>
+        <a href="/work/">My Work</a>
+        <a href="/contact/">Contact</a>
+      </div>
+
+      <div class="footer-column">
+        <span class="footer-heading">CONNECT</span>
+
+        {socials.map((social) => (
+          <a
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-link"
+          >
+            {social.label}
+            <span>↗</span>
+          </a>
+        ))}
+
+        <a href="mailto:your-email@example.com" class="social-link">
+          Email <span>↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="footer-bottom">
+      <p>© {year} Riviru Manthilake. All rights reserved.</p>
+
+      <a href="#top" class="back-top">
+        Back to top ↑
+      </a>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer { border-top: 1px solid var(--line); padding: 5rem 0 2rem; margin-top: 4rem; }
-  .big {
-    display: block; margin: 1rem 0 4rem;
-    font-family: var(--font-display); font-weight: 700;
-    font-size: clamp(2rem, 6.5vw, 5rem); line-height: 1.05; letter-spacing: -0.04em;
+  .footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--line);
   }
-  .big:hover { opacity: 0.9; }
-  .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; color: var(--muted); font-size: 0.9rem; }
-  .links { display: flex; gap: 1.4rem; }
-  .links a { transition: color 0.2s; }
-  .links a:hover { color: var(--orange); }
+
+  /* CTA */
+
+  .footer-cta {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    overflow: hidden;
+    padding: 4rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cta-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+  }
+
+  .footer-cta .eyebrow {
+    margin-bottom: 1rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+  }
+
+  .footer-cta h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+  }
+
+  .cta-description {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .footer-cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.8rem;
+  }
+
+  .cta-decoration {
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 9rem;
+    font-weight: 200;
+    line-height: 1;
+    color: var(--orange);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  /* Main footer */
+
+  .footer-main {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+    padding: 3.5rem 0;
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+  }
+
+  .footer-brand > p {
+    max-width: 300px;
+    margin-top: 1.2rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.8;
+  }
+
+  .footer-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .footer-heading {
+    margin-bottom: 0.4rem;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+  }
+
+  .footer-column a {
+    font-size: 0.88rem;
+    transition: color 0.2s ease;
+  }
+
+  .footer-column a:hover {
+    color: var(--orange);
+  }
+
+  .social-link {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .social-link span {
+    color: var(--muted);
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .social-link:hover span {
+    color: var(--orange);
+    transform: translate(3px, -3px);
+  }
+
+  /* Bottom bar */
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.3rem 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .back-top {
+    transition: color 0.2s ease;
+  }
+
+  .back-top:hover {
+    color: var(--orange);
+  }
+
+  /* Responsive */
+
+  @media (max-width: 650px) {
+    .footer-cta {
+      padding: 3rem 0;
+    }
+
+    .cta-decoration {
+      right: 0;
+      font-size: 6rem;
+    }
+
+    .footer-main {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem 1.5rem;
+      padding: 2.8rem 0;
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+
+    .footer-bottom {
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .footer-main {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-brand {
+      grid-column: auto;
+    }
+  }
 </style>
