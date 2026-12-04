@@ -1,0 +1,35 @@
+---
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <p class="eyebrow">Have a project in mind?</p>
+    <a class="big" href="mailto:your-email@example.com">
+      Let's create <span class="grad-text">something bold</span> →
+    </a>
+    <div class="row">
+      <p>© {year} Riviru Manthilake</p>
+      <p class="links">
+        <!-- TODO: replace with your real links -->
+        <a href="mailto:your-email@example.com">Email</a>
+        <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://behance.net/" target="_blank" rel="noopener">Behance</a>
+        <a href="https://github.com/RiviruManthilake" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding: 5rem 0 2rem; margin-top: 4rem; }
+  .big {
+    display: block; margin: 1rem 0 4rem;
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(2rem, 6.5vw, 5rem); line-height: 1.05; letter-spacing: -0.04em;
+  }
+  .big:hover { opacity: 0.9; }
+  .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; color: var(--muted); font-size: 0.9rem; }
+  .links { display: flex; gap: 1.4rem; }
+  .links a { transition: color 0.2s; }
+  .links a:hover { color: var(--orange); }
+</style>

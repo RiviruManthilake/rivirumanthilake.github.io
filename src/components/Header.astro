@@ -1,0 +1,108 @@
+---
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/work/', label: 'Work' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+---
+<header class="header">
+  <div class="backdrop" id="backdrop"></div>
+  <div class="container">
+    <div class="bar">
+      <a href="/" class="logo" aria-label="Home"><span class="grad-text">RM</span></a>
+      <button class="burger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+      <nav class="nav" id="nav">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        <a href="/contact/" class="cta">Let's talk</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; padding: 0.9rem 0; background: transparent; pointer-events: none; }
+  .header .bar { pointer-events: auto; }
+  .bar {
+    position: relative;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 58px; padding: 0 0.6rem 0 1.4rem;
+    background: rgba(18, 18, 20, 0.65);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .logo { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: -0.04em; }
+  .nav { display: flex; align-items: center; gap: 0.4rem; }
+  .nav a { padding: 0.5rem 1rem; border-radius: 999px; color: var(--muted); font-size: 0.95rem; transition: color 0.2s, background 0.2s; }
+  .nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  .nav .cta { background: var(--grad); color: #140a05; font-weight: 600; margin-left: 0.4rem; }
+  .nav .cta:hover { color: #140a05; background: var(--grad); filter: brightness(1.1); }
+
+  .burger { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; position: relative; }
+  .burger span { position: absolute; left: 12px; right: 12px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.25s; }
+  .burger span:first-child { top: 17px; }
+  .burger span:last-child { top: 25px; }
+  .burger[aria-expanded="true"] span:first-child { top: 21px; transform: rotate(45deg); }
+  .burger[aria-expanded="true"] span:last-child { top: 21px; transform: rotate(-45deg); }
+
+  @media (max-width: 760px) {
+    /* the pill must NOT have its own backdrop-filter on mobile, or the dropdown blur is ignored */
+    .bar {
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      background: transparent; border-color: transparent;
+    }
+    .bar::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 999px;
+      background: rgba(18, 18, 20, 0.65); border: 1px solid var(--line);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .burger { display: block; }
+    .nav {
+      display: none; position: absolute; top: calc(100% + 10px); left: 0; right: 0;
+      flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.8rem;
+      border-radius: 24px; isolation: isolate;
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6);
+    }
+    .nav::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+      background: rgba(18, 18, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+    }
+    .nav.open { display: flex; }
+    .nav a { padding: 0.9rem 1rem; }
+    .nav .cta { text-align: center; margin: 0.3rem 0 0; }
+  }
+
+  /* dim overlay behind the open mobile menu */
+  .backdrop {
+    position: fixed; inset: 0; z-index: -1;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  .backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; }
+  @media (min-width: 761px) { .backdrop { display: none; } }
+</style>
+
+<script>
+  const burger = document.querySelector('.burger');
+  const nav = document.getElementById('nav');
+  const backdrop = document.getElementById('backdrop');
+
+  function setMenu(open: boolean) {
+    nav?.classList.toggle('open', open);
+    backdrop?.classList.toggle('show', open);
+    burger?.setAttribute('aria-expanded', String(open));
+  }
+
+  burger?.addEventListener('click', () => setMenu(!nav?.classList.contains('open')));
+  backdrop?.addEventListener('click', () => setMenu(false));
+  nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+</script>
