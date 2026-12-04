@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 const links = [
   { href: '/', label: 'Home' },
   { href: '/work/', label: 'Work' },
@@ -6,77 +7,59 @@ const links = [
   { href: '/contact/', label: 'Contact' },
 ];
 ---
-<header class="header">
+<header class="header" transition:persist>
   <div class="backdrop" id="backdrop"></div>
   <div class="container">
     <div class="bar">
-      <a href="/" class="logo" aria-label="Home"><span class="grad-text">RM</span></a>
-      <button class="burger" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span>
-      </button>
+      <a href="/" class="logo" aria-label="Home"><Logo /></a>
+      <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
       <nav class="nav" id="nav">
-        {links.map((l) => <a href={l.href}>{l.label}</a>)}
-        <a href="/contact/" class="cta">Let's talk</a>
+        <span class="pill" aria-hidden="true"></span>
+        {links.map((l, i) => <a href={l.href} data-link style={`--i:${i}`}>{l.label}</a>)}
+        <a href="/contact/" class="cta" style={`--i:${links.length}`}>Let's talk</a>
       </nav>
     </div>
   </div>
 </header>
 
 <style>
-  .header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; padding: 0.9rem 0; background: transparent; pointer-events: none; }
-  .header .bar { pointer-events: auto; }
+  .header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; padding: 0.9rem 0; pointer-events: none; }
   .bar {
-    position: relative;
+    position: relative; isolation: isolate; pointer-events: auto;
     display: flex; align-items: center; justify-content: space-between;
     height: 58px; padding: 0 0.6rem 0 1.4rem;
     background: rgba(18, 18, 20, 0.65);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 999px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   }
-  .logo { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: -0.04em; }
-  .nav { display: flex; align-items: center; gap: 0.4rem; }
-  .nav a { padding: 0.5rem 1rem; border-radius: 999px; color: var(--muted); font-size: 0.95rem; transition: color 0.2s, background 0.2s; }
-  .nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-  .nav .cta { background: var(--grad); color: #140a05; font-weight: 600; margin-left: 0.4rem; }
-  .nav .cta:hover { color: #140a05; background: var(--grad); filter: brightness(1.1); }
+  .logo { display: block; }
+
+  .nav { position: relative; display: flex; align-items: center; gap: 0.2rem; }
+  .nav a { position: relative; z-index: 1; padding: 0.5rem 1.05rem; border-radius: 999px; color: var(--muted); font-size: 0.95rem; transition: color .4s var(--ease); }
+  .nav a:hover, .nav a.active { color: var(--text); }
+  .nav .cta { background: var(--grad); color: #140a05; font-weight: 600; margin-left: 0.5rem; transition: filter .3s, transform .4s var(--ease); }
+  .nav .cta:hover { color: #140a05; filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* the sliding selector */
+  .pill {
+    position: absolute; left: 0; top: 0; z-index: 0; width: 0; height: 0; opacity: 0; pointer-events: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 61, 46, 0.28), rgba(255, 138, 31, 0.28));
+    border: 1px solid rgba(255, 138, 31, 0.45);
+    box-shadow: 0 6px 24px -8px rgba(255, 100, 40, 0.55);
+    transition:
+      transform .65s cubic-bezier(.34, 1.35, .64, 1),
+      width .65s cubic-bezier(.34, 1.35, .64, 1),
+      height .65s cubic-bezier(.34, 1.35, .64, 1),
+      opacity .3s ease;
+  }
 
   .burger { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; position: relative; }
-  .burger span { position: absolute; left: 12px; right: 12px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.25s; }
+  .burger span { position: absolute; left: 12px; right: 12px; height: 2px; background: var(--text); border-radius: 2px; transition: transform .55s var(--ease), top .55s var(--ease); }
   .burger span:first-child { top: 17px; }
   .burger span:last-child { top: 25px; }
   .burger[aria-expanded="true"] span:first-child { top: 21px; transform: rotate(45deg); }
   .burger[aria-expanded="true"] span:last-child { top: 21px; transform: rotate(-45deg); }
-
-  @media (max-width: 760px) {
-    /* the pill must NOT have its own backdrop-filter on mobile, or the dropdown blur is ignored */
-    .bar {
-      backdrop-filter: none; -webkit-backdrop-filter: none;
-      background: transparent; border-color: transparent;
-    }
-    .bar::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 999px;
-      background: rgba(18, 18, 20, 0.65); border: 1px solid var(--line);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    }
-    .burger { display: block; }
-    .nav {
-      display: none; position: absolute; top: calc(100% + 10px); left: 0; right: 0;
-      flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.8rem;
-      border-radius: 24px; isolation: isolate;
-      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6);
-    }
-    .nav::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-      background: rgba(18, 18, 20, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
-    }
-    .nav.open { display: flex; }
-    .nav a { padding: 0.9rem 1rem; }
-    .nav .cta { text-align: center; margin: 0.3rem 0 0; }
-  }
 
   /* dim overlay behind the open mobile menu */
   .backdrop {
@@ -84,14 +67,55 @@ const links = [
     background: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
     opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity 0.3s, visibility 0.3s;
+    transition: opacity .5s var(--ease), visibility 0s linear .5s;
   }
-  .backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; }
+  .backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s var(--ease), visibility 0s; }
   @media (min-width: 761px) { .backdrop { display: none; } }
+
+  @media (max-width: 760px) {
+    /* pill blur moved to a layer so the dropdown's own blur works */
+    .bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; border-color: transparent; }
+    .bar::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 999px;
+      background: rgba(18, 18, 20, 0.65); border: 1px solid var(--line);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .burger { display: block; }
+
+    .nav {
+      position: absolute; top: calc(100% + 10px); left: 0; right: 0;
+      flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.8rem;
+      border-radius: 24px; isolation: isolate;
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6);
+      visibility: hidden; pointer-events: none;
+      transform: translateY(-16px) scale(0.94); transform-origin: top right;
+      transition: transform .55s var(--ease), visibility 0s linear .55s;
+    }
+    .nav.open { visibility: visible; pointer-events: auto; transform: none; transition: transform .7s var(--ease), visibility 0s; }
+    .nav::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+      background: rgba(18, 18, 20, 0.45); border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+      opacity: 0; transition: opacity .45s var(--ease);
+    }
+    .nav.open::before { opacity: 1; }
+
+    /* links fade and slide in one after another */
+    .nav > a { padding: 0.9rem 1rem; opacity: 0; transform: translateY(-10px); transition: opacity .35s var(--ease), transform .35s var(--ease), color .4s var(--ease); }
+    .nav.open > a {
+      opacity: 1; transform: none;
+      transition: opacity .6s var(--ease), transform .7s var(--ease), color .4s var(--ease);
+      transition-delay: calc(var(--i) * 55ms + 120ms), calc(var(--i) * 55ms + 120ms), 0s;
+    }
+    /* the selector bubble disappears the moment the menu starts closing, and appears just after it opens */
+    .nav:not(.open) .pill { opacity: 0 !important; transition: opacity .12s ease; }
+    .nav.open .pill { transition-delay: 0s, 0s, 0s, .3s; }
+    .nav .cta { text-align: center; margin: 0.3rem 0 0; }
+  }
 </style>
 
 <script>
-  const burger = document.querySelector('.burger');
+  const burger = document.querySelector<HTMLElement>('.burger');
   const nav = document.getElementById('nav');
   const backdrop = document.getElementById('backdrop');
 
@@ -100,9 +124,33 @@ const links = [
     backdrop?.classList.toggle('show', open);
     burger?.setAttribute('aria-expanded', String(open));
   }
-
   burger?.addEventListener('click', () => setMenu(!nav?.classList.contains('open')));
   backdrop?.addEventListener('click', () => setMenu(false));
-  nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+  // move the selector pill to the current page
+  function setActive(animate: boolean) {
+    const pill = nav?.querySelector<HTMLElement>('.pill');
+    if (!nav || !pill) return;
+    const path = location.pathname;
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[data-link]'));
+    const active = links.find((a) => {
+      const h = new URL(a.href).pathname;
+      return h === '/' ? path === '/' : path.startsWith(h);
+    });
+    links.forEach((a) => a.classList.toggle('active', a === active));
+    if (!active) { pill.style.opacity = '0'; return; }
+    if (!animate) pill.style.transition = 'none';
+    pill.style.opacity = '1';
+    pill.style.width = active.offsetWidth + 'px';
+    pill.style.height = active.offsetHeight + 'px';
+    pill.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+    if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
+  }
+
+  let ready = false;
+  document.addEventListener('astro:page-load', () => { setActive(ready); ready = true; });
+  document.addEventListener('astro:after-swap', () => { setMenu(false); setActive(true); });
+  window.addEventListener('resize', () => setActive(false));
+  if (document.fonts) document.fonts.ready.then(() => setActive(false));
 </script>

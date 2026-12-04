@@ -1,0 +1,26 @@
+---
+---
+<svg class="rm-logo" viewBox="0 0 72 64" width="40" height="36" role="img" aria-label="RM logo" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rmg" x1="0" y1="0" x2="72" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff3d2e" />
+      <stop offset="1" stop-color="#ff8a1f" />
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#rmg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 46V18H22Q31 18 31 26Q31 34 22 34H8M22 34L32 46" />
+    <path d="M38 46V18L48 33L58 18V46" />
+  </g>
+  <!-- design hint: pen-tool anchor + bezier handle -->
+  <path d="M48 33V47" stroke="#c9c9d1" stroke-width="1.2" />
+  <circle cx="48" cy="47" r="2" fill="#09090b" stroke="#ff8a1f" stroke-width="1.4" />
+  <rect x="45.5" y="30.5" width="5" height="5" fill="#09090b" stroke="#ffffff" stroke-width="1.2" />
+  <!-- dev hint: blinking caret -->
+  <rect class="caret" x="63" y="40" width="4" height="8" rx="1" fill="#ff8a1f" />
+</svg>
+
+<style>
+  .rm-logo { display: block; overflow: visible; }
+  .caret { animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>

@@ -1,9 +1,9 @@
 :root {
   --bg: #09090b;
   --surface: #121214;
-  --line: #222226;
+  --line: #2e2e35;
   --text: #f5f5f4;
-  --muted: #8a8a93;
+  --muted: #bcbcc7;
   --red: #ff3d2e;
   --orange: #ff8a1f;
   /* the ONE accent: change these two colors above to recolor everything */
@@ -60,4 +60,34 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outlin
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ===== fluid motion ===== */
+:root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.btn { transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .4s var(--ease), background .4s var(--ease); }
+
+/* page entrance (used on inner pages) */
+.enter { opacity: 0; transform: translateY(22px); animation: enter .9s var(--ease) forwards; animation-delay: var(--d, 0s); }
+@keyframes enter { to { opacity: 1; transform: none; } }
+
+/* page-to-page transition: the old page stays put, the new one fades in over it (no movement, so the fixed navbar never jumps) */
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: .55s var(--ease) both vt-in; mix-blend-mode: normal; }
+@keyframes vt-in { from { opacity: 0; } }
+
+/* shared inner-page styles */
+.page { padding: 9rem 0 3rem; }
+.page-title { font-size: clamp(2.6rem, 6vw, 4.8rem); margin: .8rem 0 1.2rem; }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 56ch; }
+.chip {
+  font: inherit; font-size: .9rem; color: var(--muted); background: transparent; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; padding: .5rem 1.1rem;
+  transition: color .4s var(--ease), border-color .4s var(--ease), background .4s var(--ease), transform .4s var(--ease);
+}
+.chip:hover { color: var(--text); border-color: var(--orange); transform: translateY(-2px); }
+.chip.on { color: #140a05; background: var(--grad); border-color: transparent; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter { opacity: 1 !important; transform: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
