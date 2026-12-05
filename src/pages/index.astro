@@ -1,4 +1,6 @@
 ---
+import HomeSections from '../components/HomeSections.astro';
+import { toWork } from '../lib/work';
 import Layout from "../layouts/Layout.astro";
 import WorkCard from "../components/WorkCard.astro";
 import { getCollection } from "astro:content";
@@ -98,14 +100,11 @@ const skills = [
     </div>
     <div class="grid">
       {featured.map((w) => (
-        <WorkCard
-          title={w.data.title}
-          type={w.data.type}
-          cover={w.data.cover}
-        />
+        <WorkCard work={toWork(w)} />
       ))}
     </div>
   </section>
+  <HomeSections />
 </Layout>
 
 <style>

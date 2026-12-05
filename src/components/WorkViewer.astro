@@ -1,0 +1,143 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="viewer" class="sheet" transition:persist aria-label="Work details">
+  <div class="shell">
+    <button type="button" class="x" data-close aria-label="Close"><Icon name="close" /></button>
+    <div class="stage">
+      <div class="media" id="v-media"></div>
+      <button type="button" class="arrow prev" id="v-prev" aria-label="Previous image"><Icon name="left" size={22} /></button>
+      <button type="button" class="arrow next" id="v-next" aria-label="Next image"><Icon name="right" size={22} /></button>
+      <div class="dots" id="v-dots"></div>
+    </div>
+    <aside class="info">
+      <p class="type" id="v-type"></p>
+      <h2 id="v-title"></h2>
+      <p class="desc" id="v-desc"></p>
+      <dl class="meta" id="v-meta"></dl>
+      <div class="tags" id="v-skills"></div>
+      <div class="links" id="v-links"></div>
+    </aside>
+  </div>
+</dialog>
+
+<style>
+  .shell { position: relative; width: min(1240px, 100%); max-height: 100%; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8); }
+  .x { position: absolute; top: .9rem; right: .9rem; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--text); background: rgba(18, 18, 20, .75); border: 1px solid rgba(255, 255, 255, .12); transition: transform .5s var(--ease), border-color .3s; }
+  .x:hover { transform: rotate(90deg); border-color: var(--orange); }
+  .stage { position: relative; background: #050507; height: min(80dvh, 780px); }
+  .media { position: absolute; inset: 0; display: grid; place-items: center; }
+  .media :global(img) { max-width: 100%; max-height: 100%; object-fit: contain; animation: swap .6s var(--ease) both; }
+  .media :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; animation: swap .6s var(--ease) both; }
+  @keyframes swap { from { opacity: 0; transform: scale(.985); } }
+  .arrow { position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(18, 18, 20, .7); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .3s, scale .4s var(--ease); }
+  .arrow:hover { border-color: var(--orange); scale: 1.08; }
+  .prev { left: 1rem; } .next { right: 1rem; }
+  .dots { position: absolute; left: 0; right: 0; bottom: 1rem; display: flex; justify-content: center; gap: .5rem; }
+  .dots :global(button) { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; cursor: pointer; background: rgba(255, 255, 255, .3); transition: width .5s var(--ease), background .3s; }
+  .dots :global(button.on) { width: 26px; background: var(--grad); }
+
+  .info { padding: 2.2rem 2rem; overflow: auto; max-height: min(80dvh, 780px); display: flex; flex-direction: column; gap: 1.2rem; }
+  .type { font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--orange); }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+  .desc { color: var(--muted); }
+  .meta { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.2rem; font-size: .92rem; }
+  .meta :global(dt) { color: var(--muted); } .meta :global(dd) { color: var(--text); }
+  .tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tags :global(span) { padding: .35rem .8rem; border-radius: 999px; font-size: .82rem; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
+  .links { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: auto; padding-top: .5rem; }
+
+  @media (max-width: 820px) {
+    .shell { grid-template-columns: 1fr; overflow: auto; }
+    .stage { height: min(56dvh, 520px); }
+    .info { max-height: none; overflow: visible; padding: 1.6rem 1.3rem 2rem; }
+  }
+</style>
+
+<script>
+  import { wireDialog, openDialog } from '../lib/dialog';
+
+  const dlg = document.getElementById('viewer') as HTMLDialogElement;
+  wireDialog(dlg);
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const mk = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+  let work: any = null;
+  let media: { kind: 'img' | 'video'; src: string }[] = [];
+  let idx = 0;
+
+  function toEmbed(u: string) {
+    try {
+      const x = new URL(u); const h = x.hostname.replace('www.', '');
+      if (h === 'youtu.be') return 'https://www.youtube.com/embed/' + x.pathname.slice(1);
+      if (h.endsWith('youtube.com') && x.searchParams.get('v')) return 'https://www.youtube.com/embed/' + x.searchParams.get('v');
+      if (h === 'vimeo.com') return 'https://player.vimeo.com/video/' + x.pathname.slice(1);
+    } catch {}
+    return '';
+  }
+
+  function show(n: number) {
+    idx = (n + media.length) % media.length;
+    const m = media[idx], box = $('v-media');
+    box.innerHTML = '';
+    if (m.kind === 'video') {
+      const f = document.createElement('iframe');
+      f.src = m.src; f.allowFullscreen = true; f.title = work.title;
+      f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+      box.appendChild(f);
+    } else {
+      const im = document.createElement('img'); im.src = m.src; im.alt = work.title; box.appendChild(im);
+    }
+    const multi = media.length > 1;
+    $('v-prev').hidden = $('v-next').hidden = !multi;
+    const dots = $('v-dots'); dots.innerHTML = ''; dots.hidden = !multi;
+    media.forEach((_, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Image ' + (i + 1));
+      if (i === idx) b.className = 'on';
+      b.addEventListener('click', () => show(i)); dots.appendChild(b);
+    });
+    [1, -1].forEach((d) => { const nx = media[(idx + d + media.length) % media.length]; if (nx.kind === 'img') new Image().src = nx.src; });
+  }
+
+  function open(w: any) {
+    work = w;
+    const embed = w.videoUrl ? toEmbed(w.videoUrl) : '';
+    media = [...(embed ? [{ kind: 'video' as const, src: embed }] : []), ...w.images.map((src: string) => ({ kind: 'img' as const, src }))];
+    $('v-type').textContent = w.type;
+    $('v-title').textContent = w.title;
+    $('v-desc').textContent = w.description;
+    const meta = $('v-meta'); meta.innerHTML = '';
+    const row = (k: string, v: string) => { if (v) { meta.appendChild(mk('dt', '', k)); meta.appendChild(mk('dd', '', v)); } };
+    row('Client', w.client);
+    row('Date', new Date(w.date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+    const tags = $('v-skills'); tags.innerHTML = ''; tags.hidden = !w.skills.length;
+    w.skills.forEach((s: string) => tags.appendChild(mk('span', '', s)));
+    const links = $('v-links'); links.innerHTML = '';
+    const link = (href: string, label: string, primary: boolean) => {
+      const a = mk('a', 'btn ' + (primary ? 'primary' : 'ghost'), label + ' ↗') as HTMLAnchorElement;
+      a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.appendChild(a);
+    };
+    if (w.liveUrl) link(w.liveUrl, 'Visit website', true);
+    if (w.videoUrl && !embed) link(w.videoUrl, 'Watch video', true);
+    show(0);
+    openDialog(dlg);
+  }
+
+  document.addEventListener('click', (e) => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>('[data-work]');
+    if (c?.dataset.work) open(JSON.parse(c.dataset.work));
+  });
+  $('v-prev').addEventListener('click', () => show(idx - 1));
+  $('v-next').addEventListener('click', () => show(idx + 1));
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+  let sx = 0;
+  const stage = dlg.querySelector('.stage') as HTMLElement;
+  stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50 && media.length > 1) show(idx + (dx < 0 ? 1 : -1));
+  });
+</script>

@@ -1,112 +1,72 @@
 ---
-import Layout from "../layouts/Layout.astro";
-const groups = [
-  {
-    title: "Development",
-    items: [
-      "Frontend and UI/UX",
-      "Backend and APIs",
-      "Web security",
-      "Astro, JavaScript, TypeScript",
-    ],
-  },
-  {
-    title: "AI and data",
-    items: [
-      "Python",
-      "Neural networks",
-      "AI integration in products",
-      "Data handling",
-    ],
-  },
-  {
-    title: "Design and media",
-    items: [
-      "Graphic design",
-      "Video editing",
-      "Motion graphics",
-      "Photoshop, Illustrator, Premiere Pro, After Effects",
-    ],
-  },
-];
+import Layout from '../layouts/Layout.astro';
+import Timeline from '../components/Timeline.astro';
+import Skills from '../components/Skills.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, TIMELINE } from '../config';
 ---
-
-<Layout
-  title="About • Riviru Manthilake"
-  description="About Riviru Manthilake, a full-stack developer and creative from Sri Lanka."
->
+<Layout title="About Riviru Manthilake | Full-Stack Developer and AI Research Assistant, Sri Lanka" description="Riviru Manthilake: Kingswood College alumnus, former Vice President of Kingswood Media Network, builder of its competition portal, and pre-university research assistant at the University of Peradeniya's AI research centre.">
   <section class="page container">
-    <p class="eyebrow enter">
-      <b>02</b> About
-    </p>
-    <h1 class="page-title enter" style="--d:.08s">
-      Developer and <span class="grad-text">creative</span>
-    </h1>
-    <p class="lead enter" style="--d:.16s">
-      <!-- TODO: replace with your own story -->
-      I'm Riviru Manthilake, based in Sri Lanka. I build web products from the
-      interface to the API, care about security, and work with Python and neural
-      networks. I also design graphics and edit videos, so a project can come
-      from one person from idea to launch.
-    </p>
+    <div class="intro">
+      <div>
+        <p class="eyebrow enter"><b>02</b> About</p>
+        <h1 class="page-title enter" style="--d:.08s">Logic and craft, <span class="grad-text">in one place</span></h1>
+        <div class="story enter" style="--d:.16s">
+          <p>I'm Riviru, a developer and creative from Sri Lanka. I like work that sits where logic meets craft: a clean interface, the API behind it, and the visual story around both.</p>
+          <p>It began at Kingswood College, where I studied the Physical Science stream and spent my free time in the Kingswood Media Network and the Kingswood Astronomical Society, designing posters, campaigns and identities. Leading the media network as Vice President taught me how to bring a team along with an idea.</p>
+          <p>Then I was asked to build its official web portal. I designed and developed all of it, from the interface to the backend and security. It became the first competition management system of its kind in Sri Lanka, and today the current committees run it. Along the way I won several all-island inter-school championships in the technical category, and in 2025 I was named Computer Technician of the Year.</p>
+          <p>Curious about what happens inside the models we use every day, I joined the Multidisciplinary AI Research Centre at the University of Peradeniya as a pre-university research assistant. There I learned how neural networks are designed and trained, and built IoT hardware that connects with our models. My science-stream mathematics and my programming background did the heavy lifting.</p>
+          <p>Away from the keyboard, I'm drawn to cinematography and creative direction, and that is why the things I build tend to look as considered as they work.</p>
+        </div>
+      </div>
+      <figure class="me enter" style="--d:.24s">
+        <img src="/profile.png" alt="Riviru Manthilake" width="420" height="420" onerror="this.closest('figure').style.display='none'" />
+      </figure>
+    </div>
+  </section>
 
-    <div class="cards">
-      {groups.map((g, i) => (
-        <article class="box enter" style={`--d:${0.28 + i * 0.1}s`}>
-          <h2>{g.title}</h2>
-          <ul>
-            {g.items.map((it) => (
-              <li>{it}</li>
-            ))}
-          </ul>
-        </article>
+  <section class="sec container">
+    <div class="reveal"><p class="eyebrow"><b>03</b> Experience</p><h2>The path <span class="grad-text">so far</span></h2></div>
+    <div class="tlwrap"><Timeline items={TIMELINE} /></div>
+  </section>
+
+  <section class="sec container">
+    <div class="reveal" style="margin-bottom:2.2rem"><p class="eyebrow"><b>04</b> Skills</p><h2>Tools and <span class="grad-text">disciplines</span></h2></div>
+    <Skills />
+  </section>
+
+  <section class="sec container" id="connect">
+    <div class="reveal" style="margin-bottom:2.2rem"><p class="eyebrow"><b>05</b> Connect</p><h2>Find me <span class="grad-text">anywhere</span></h2></div>
+    <div class="socials">
+      {SITE.socials.map((s, i) => (
+        <a class="reveal" style={`--d:${i * 0.06}s`} href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
+          <span class="ic"><Icon name={s.icon} size={22} /></span>
+          <span class="txt"><b>{s.label}</b><em>{s.value}</em></span>
+          <Icon name="arrow" size={18} />
+        </a>
       ))}
     </div>
-
-    <p class="enter" style="--d:.65s; margin-top:3rem">
-      <a class="btn primary" href="/contact/">
-        Work with me →
-      </a>
-    </p>
+    <div class="banner reveal" style="margin-top:2.5rem">
+      <div><h2>Prefer a <span class="grad-text">proper conversation?</span></h2><p>Answer four quick questions and I'll reply with next steps.</p></div>
+      <a class="btn primary" href="#brief" data-brief>Let's talk →</a>
+    </div>
   </section>
 </Layout>
 
 <style>
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.4rem;
-    margin-top: 3rem;
-  }
-  .box {
-    padding: 1.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    transition:
-      border-color 0.5s var(--ease),
-      transform 0.6s var(--ease);
-  }
-  .box:hover {
-    border-color: var(--orange);
-    transform: translateY(-4px);
-  }
-  h2 {
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
-  }
-  ul {
-    list-style: none;
-    display: grid;
-    gap: 0.6rem;
-    color: var(--muted);
-  }
-  li::before {
-    content: "✦";
-    margin-right: 0.6rem;
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+  .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .story { display: grid; gap: 1.1rem; color: var(--muted); font-size: 1.08rem; max-width: 62ch; }
+  .story p:first-child { color: var(--text); font-size: 1.25rem; }
+  .me { position: sticky; top: 7rem; padding: 8px; border-radius: 50%; background: var(--grad); aspect-ratio: 1; width: min(100%, 380px); justify-self: center; box-shadow: 0 30px 90px -20px rgba(255, 90, 40, .45); }
+  .me img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 6px solid var(--bg); }
+  .sec { padding: 4rem 0; }
+  h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin-top: .7rem; }
+  .tlwrap { margin-top: 2.6rem; max-width: 780px; }
+  .socials { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .socials a { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); transition: border-color .5s var(--ease), translate .6s var(--ease), opacity 1s var(--ease), transform 1s var(--ease); }
+  .socials a:hover { border-color: var(--orange); translate: 0 -4px; }
+  .ic { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; color: #140a05; background: var(--grad); }
+  .txt { display: grid; flex: 1; min-width: 0; }
+  .txt b { font-weight: 600; } .txt em { font-style: normal; color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 860px) { .intro { grid-template-columns: 1fr; } .me { position: static; order: -1; width: 220px; } }
 </style>

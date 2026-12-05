@@ -1,0 +1,25 @@
+---
+interface Item { tag: string; title: string; place: string; text: string }
+const { items } = Astro.props as { items: Item[] };
+---
+<ol class="tl">
+  {items.map((it, i) => (
+    <li class="reveal" style={`--d:${Math.min(i, 4) * 0.08}s`}>
+      <span class="dot"></span>
+      <p class="tag">{it.tag}</p>
+      <h3>{it.title}</h3>
+      <p class="place">{it.place}</p>
+      <p class="text">{it.text}</p>
+    </li>
+  ))}
+</ol>
+<style>
+  .tl { list-style: none; position: relative; display: grid; gap: 2.4rem; padding-left: 2rem; }
+  .tl::before { content: ""; position: absolute; left: 5px; top: .5rem; bottom: .5rem; width: 1px; background: linear-gradient(var(--red), var(--orange), transparent); }
+  li { position: relative; }
+  .dot { position: absolute; left: -2rem; top: .4rem; width: 11px; height: 11px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 5px rgba(255, 100, 40, .15); }
+  .tag { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); }
+  h3 { font-size: 1.35rem; margin: .25rem 0; }
+  .place { color: var(--text); opacity: .85; font-size: .95rem; }
+  .text { color: var(--muted); margin-top: .5rem; max-width: 60ch; }
+</style>

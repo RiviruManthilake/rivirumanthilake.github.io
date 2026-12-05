@@ -1,119 +1,106 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import WorkCard from "../components/WorkCard.astro";
-import { getCollection } from "astro:content";
+import Layout from '../layouts/Layout.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { getCollection } from 'astro:content';
+import { toWork } from '../lib/work';
 
-const items = (await getCollection("work")).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+const PAGE_SIZE = 25;   // works per page
+const items = (await getCollection('work')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).map(toWork);
 const filters = [
-  { key: "all", label: "All" },
-  { key: "post", label: "Posts" },
-  { key: "video", label: "Videos" },
-  { key: "website", label: "Websites" },
-  { key: "branding", label: "Branding" },
+  { key: 'all', label: 'All' }, { key: 'post', label: 'Posts' }, { key: 'video', label: 'Videos' },
+  { key: 'website', label: 'Websites' }, { key: 'branding', label: 'Branding' },
 ];
 ---
+<Layout title="Work | Riviru Manthilake: Web Projects, Graphic Design and Video" description="Selected work by Riviru Manthilake: websites and web systems, graphic design campaigns, social posts, branding and video edits.">
+  <section class="page container" data-work-page data-size={PAGE_SIZE}>
+    <p class="eyebrow enter"><b>01</b> Portfolio</p>
+    <h1 class="page-title enter" style="--d:.08s">Selected <span class="grad-text">work</span></h1>
+    <p class="lead enter" style="--d:.16s">Websites, campaigns, posts, videos and branding. Open any project to see every image and the story behind it.</p>
 
-<Layout
-  title="Work • Riviru Manthilake"
-  description="Selected graphic design, video editing and web projects by Riviru Manthilake."
->
-  <section class="page container">
-    <p class="eyebrow enter">
-      <b>01</b> Portfolio
-    </p>
-    <h1 class="page-title enter" style="--d:.08s">
-      Selected <span class="grad-text">work</span>
-    </h1>
-    <p class="lead enter" style="--d:.16s">
-      Websites, social posts, videos and branding. A lightbox with full details
-      is coming next.
-    </p>
-
-    <div
-      class="filters enter"
-      style="--d:.24s"
-      role="group"
-      aria-label="Filter work"
-    >
-      {filters.map((f) => (
-        <button
-          class:list={["chip", { on: f.key === "all" }]}
-          data-filter={f.key}
-        >
-          {f.label}
-        </button>
-      ))}
+    <div class="filters enter" style="--d:.24s" role="group" aria-label="Filter work">
+      {filters.map((f) => <button class:list={['chip', { on: f.key === 'all' }]} data-filter={f.key}>{f.label}</button>)}
     </div>
 
     <div class="grid">
-      {items.map((w, i) => (
-        <div class="item" data-type={w.data.type}>
-          <div class="enter" style={`--d:${0.3 + i * 0.07}s`}>
-            <WorkCard
-              title={w.data.title}
-              type={w.data.type}
-              cover={w.data.cover}
-            />
-          </div>
-        </div>
-      ))}
+      {items.map((w, i) => <div class="item" data-type={w.type} hidden={i >= PAGE_SIZE}><WorkCard work={w} /></div>)}
+    </div>
+    <p class="empty" hidden>Nothing in this category yet.</p>
+    <nav class="pager" aria-label="Pages" hidden></nav>
+
+    <div class="banner reveal" style="margin-top:5rem">
+      <div>
+        <h2>Want something <span class="grad-text">like this?</span></h2>
+        <p>Tell me about your project and let's shape it together.</p>
+      </div>
+      <a class="btn primary" href="#brief" data-brief>Start a project →</a>
     </div>
   </section>
 </Layout>
 
 <style>
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 2rem 0 2.5rem;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.4rem;
-  }
-  .item {
-    transition:
-      opacity 0.45s var(--ease),
-      transform 0.6s var(--ease);
-  }
-  .item.out {
-    opacity: 0;
-    transform: scale(0.93);
-  }
+  .filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: 2rem 0 2.5rem; scroll-margin-top: 7rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.4rem; }
+  .item.pop { animation: pop .7s var(--ease) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(18px); } }
+  .empty { color: var(--muted); text-align: center; padding: 4rem 0; }
+  .pager { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: 3rem; }
+  .pager :global(.chip) { min-width: 2.6rem; }
+  .pager :global(.chip:disabled) { opacity: .35; pointer-events: none; }
 </style>
 
 <script>
-  function initFilters() {
-    const bar = document.querySelector<HTMLElement>(".filters");
-    if (!bar || bar.dataset.bound) return;
-    bar.dataset.bound = "1";
-    const items = Array.from(document.querySelectorAll<HTMLElement>(".item"));
-    bar.addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest("button");
-      if (!btn) return;
-      bar
-        .querySelectorAll("button")
-        .forEach((b) => b.classList.toggle("on", b === btn));
-      const key = btn.dataset.filter;
-      items.forEach((it) => {
-        const show = key === "all" || it.dataset.type === key;
-        if (show) {
-          it.hidden = false;
-          void it.offsetWidth;
-          it.classList.remove("out");
-        } else {
-          it.classList.add("out");
-          setTimeout(() => {
-            if (it.classList.contains("out")) it.hidden = true;
-          }, 380);
-        }
-      });
+  function initWork() {
+    const root = document.querySelector<HTMLElement>('[data-work-page]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const size = Number(root.dataset.size) || 25;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('.item'));
+    const bar = root.querySelector('.filters') as HTMLElement;
+    const pager = root.querySelector('.pager') as HTMLElement;
+    const empty = root.querySelector('.empty') as HTMLElement;
+    let filter = 'all', page = 1;
+
+    bar.querySelectorAll<HTMLElement>('button').forEach((b) => {
+      const k = b.dataset.filter!;
+      if (k !== 'all' && !items.some((i) => i.dataset.type === k)) b.hidden = true;   // hide categories with no work
     });
+
+    function render(scroll = false) {
+      const match = items.filter((i) => filter === 'all' || i.dataset.type === filter);
+      const pages = Math.max(1, Math.ceil(match.length / size));
+      page = Math.min(page, pages);
+      const show = match.slice((page - 1) * size, page * size);
+      items.forEach((i) => { i.hidden = !show.includes(i); i.classList.remove('pop'); });
+      show.forEach((i, k) => { void i.offsetWidth; i.style.animationDelay = Math.min(k, 12) * 45 + 'ms'; i.classList.add('pop'); });
+      empty.hidden = match.length > 0;
+      pager.hidden = pages <= 1;
+      pager.innerHTML = '';
+      if (pages > 1) {
+        const add = (text: string, p: number, on = false, off = false, label = '') => {
+          const b = document.createElement('button');
+          b.className = 'chip' + (on ? ' on' : ''); b.textContent = text; b.disabled = off; b.dataset.page = String(p);
+          if (label) b.setAttribute('aria-label', label);
+          pager.appendChild(b);
+        };
+        add('‹', page - 1, false, page === 1, 'Previous page');
+        for (let p = 1; p <= pages; p++) add(String(p), p, p === page);
+        add('›', page + 1, false, page === pages, 'Next page');
+      }
+      if (scroll) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      bar.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      filter = b.dataset.filter!; page = 1; render();
+    });
+    pager.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-page]');
+      if (b) { page = Number(b.dataset.page); render(true); }
+    });
+    render();
   }
-  document.addEventListener("astro:page-load", initFilters);
-  initFilters();
+  document.addEventListener('astro:page-load', initWork);
+  initWork();
 </script>

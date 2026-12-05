@@ -1,0 +1,191 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../config';
+const roles = ['Individual', 'Business or startup', 'School or club', 'Agency'];
+const needs = ['Website or web app', 'Backend or API', 'AI or automation', 'Graphic design', 'Video editing', 'Branding', 'Something else'];
+const times = ['As soon as possible', 'Within a month', '1 to 3 months', 'Flexible'];
+const contacts = ['Email', 'WhatsApp', 'Phone call'];
+---
+<dialog id="brief" class="sheet" transition:persist data-endpoint={SITE.formEndpoint} data-email={SITE.email} aria-labelledby="brief-title">
+  <div class="shell">
+    <button type="button" class="x" data-close aria-label="Close"><Icon name="close" /></button>
+    <div class="progress" aria-hidden="true"><i></i></div>
+
+    <form id="brief-form" novalidate>
+      <p class="eyebrow" id="brief-step"></p>
+
+      <section data-step>
+        <h2 id="brief-title">Let's start with you</h2>
+        <p class="hint">Who am I speaking with?</p>
+        <div class="chips">{roles.map((r) => <button type="button" class="chip" data-group="role" aria-pressed="false">{r}</button>)}</div>
+        <div class="row">
+          <label>Your name<input name="name" required autocomplete="name" /></label>
+          <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+        </div>
+      </section>
+
+      <section data-step hidden>
+        <h2>What do you need?</h2>
+        <p class="hint">Pick everything that applies.</p>
+        <div class="chips">{needs.map((r) => <button type="button" class="chip" data-group="needs" data-multi aria-pressed="false">{r}</button>)}</div>
+      </section>
+
+      <section data-step hidden>
+        <h2>Tell me about it</h2>
+        <p class="hint">What are you trying to achieve? Ideas, opinions and references are all welcome.</p>
+        <label>Your idea<textarea name="details" rows="5" placeholder="The more context, the better I can help."></textarea></label>
+        <label>Link to references or existing work (optional)<input name="link" type="url" placeholder="https://" /></label>
+      </section>
+
+      <section data-step hidden>
+        <h2>Almost done</h2>
+        <p class="q">When do you need it?</p>
+        <div class="chips">{times.map((r) => <button type="button" class="chip" data-group="timeline" aria-pressed="false">{r}</button>)}</div>
+        <p class="q">Best way to reach you</p>
+        <div class="chips">{contacts.map((r) => <button type="button" class="chip" data-group="contact_method" aria-pressed="false">{r}</button>)}</div>
+        <label>Phone or WhatsApp number (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
+      </section>
+
+      <input class="trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="err" id="brief-err" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-back hidden>Back</button>
+        <button type="button" class="btn primary" data-next>Continue →</button>
+        <button type="submit" class="btn primary" data-send hidden>Send brief →</button>
+      </div>
+    </form>
+
+    <div class="done" hidden>
+      <span class="tick"><Icon name="check" size={28} /></span>
+      <h2>Thank you!</h2>
+      <p id="done-msg"></p>
+      <button type="button" class="btn ghost" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .shell { position: relative; width: min(640px, 100%); max-height: 100%; overflow: auto; padding: 2.4rem clamp(1.3rem, 4vw, 2.4rem) 2rem; background: rgba(18, 18, 20, .92); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8); }
+  .x { position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--text); background: transparent; border: 1px solid var(--line); transition: transform .5s var(--ease), border-color .3s; }
+  .x:hover { transform: rotate(90deg); border-color: var(--orange); }
+  .progress { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--line); }
+  .progress i { display: block; height: 100%; width: 25%; background: var(--grad); transition: width .7s var(--ease); }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: .5rem 0 .4rem; }
+  .hint { color: var(--muted); margin-bottom: 1.3rem; }
+  .q { margin: 1.2rem 0 .7rem; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+  .chip[aria-pressed="true"] { color: #140a05; background: var(--grad); border-color: transparent; font-weight: 600; }
+  section { animation: step .6s var(--ease) both; }
+  @keyframes step { from { opacity: 0; transform: translateX(18px); } }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  label { display: grid; gap: .4rem; color: var(--muted); font-size: .9rem; margin-top: .9rem; }
+  input, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; resize: vertical; transition: border-color .4s var(--ease), box-shadow .4s var(--ease); }
+  input:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255, 138, 31, .15); }
+  .trap { position: absolute; left: -9999px; opacity: 0; }
+  .err { color: #ff8a7a; margin-top: 1rem; font-size: .92rem; }
+  .actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
+  .actions .btn { cursor: pointer; font: inherit; font-weight: 600; }
+  .actions [data-next], .actions [data-send] { margin-left: auto; }
+  .done { text-align: center; padding: 1.5rem 0; display: grid; justify-items: center; gap: 1rem; }
+  .done p { color: var(--muted); max-width: 40ch; }
+  .tick { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--grad); color: #140a05; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { wireDialog, openDialog } from '../lib/dialog';
+
+  const dlg = document.getElementById('brief') as HTMLDialogElement;
+  wireDialog(dlg);
+  const form = dlg.querySelector('form') as HTMLFormElement;
+  const steps = Array.from(dlg.querySelectorAll<HTMLElement>('[data-step]'));
+  const bar = dlg.querySelector('.progress i') as HTMLElement;
+  const label = document.getElementById('brief-step') as HTMLElement;
+  const err = document.getElementById('brief-err') as HTMLElement;
+  const back = dlg.querySelector('[data-back]') as HTMLButtonElement;
+  const next = dlg.querySelector('[data-next]') as HTMLButtonElement;
+  const send = dlg.querySelector('[data-send]') as HTMLButtonElement;
+  const done = dlg.querySelector('.done') as HTMLElement;
+  const sel: Record<string, string[]> = {};
+  let i = 0, sent = false;
+
+  function show(n: number) {
+    i = n; err.hidden = true;
+    steps.forEach((s, k) => (s.hidden = k !== n));
+    bar.style.width = ((n + 1) / steps.length) * 100 + '%';
+    label.textContent = `Step ${n + 1} of ${steps.length}`;
+    back.hidden = n === 0; next.hidden = n === steps.length - 1; send.hidden = n !== steps.length - 1;
+    steps[n].querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
+  }
+  function fail(msg: string) { err.textContent = msg; err.hidden = false; }
+
+  function valid() {
+    if (i === 0) {
+      for (const el of Array.from(steps[0].querySelectorAll<HTMLInputElement>('input'))) { if (!el.reportValidity()) return false; }
+    }
+    if (i === 1 && !(sel.needs?.length)) { fail('Pick at least one so I know where to start.'); return false; }
+    return true;
+  }
+  function go() { if (valid()) show(i + 1); }
+
+  dlg.addEventListener('click', (e) => {
+    const chip = (e.target as HTMLElement).closest<HTMLElement>('.chip[data-group]');
+    if (!chip) return;
+    const g = chip.dataset.group!, multi = 'multi' in chip.dataset, on = chip.getAttribute('aria-pressed') !== 'true';
+    if (!multi) dlg.querySelectorAll<HTMLElement>(`.chip[data-group="${g}"]`).forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    chip.setAttribute('aria-pressed', String(on));
+    sel[g] = Array.from(dlg.querySelectorAll<HTMLElement>(`.chip[data-group="${g}"][aria-pressed="true"]`)).map((c) => c.textContent || '');
+    err.hidden = true;
+  });
+  back.addEventListener('click', () => show(i - 1));
+  next.addEventListener('click', go);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (i < steps.length - 1) return go();
+    const data: Record<string, string> = {};
+    new FormData(form).forEach((v, k) => (data[k] = String(v)));
+    Object.entries(sel).forEach(([k, v]) => (data[k] = v.join(', ')));
+    if (data._gotcha) return finish(data);                       // bot trap
+    delete data._gotcha;
+    data._subject = `New project brief from ${data.name}`;
+    const endpoint = dlg.dataset.endpoint || '', email = dlg.dataset.email || '';
+    send.disabled = true; send.textContent = 'Sending…';
+    try {
+      if (endpoint.includes('YOUR_FORM_ID')) {                  // form service not set up yet: fall back to the mail app
+        const body = Object.entries(data).filter(([k]) => k[0] !== '_').map(([k, v]) => `${k}: ${v}`).join('\n');
+        location.href = `mailto:${email}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}`;
+      } else {
+        const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        if (!r.ok) throw new Error('bad response');
+      }
+      finish(data);
+    } catch {
+      fail(`Something went wrong. Please try again, or email me at ${email}.`);
+    } finally { send.disabled = false; send.textContent = 'Send brief →'; }
+  });
+
+  function finish(d: Record<string, string>) {
+    sent = true; form.hidden = true; done.hidden = false;
+    (document.getElementById('done-msg') as HTMLElement).textContent = `I've got your brief, ${d.name || 'friend'}. I'll read it carefully and get back to you${d.email ? ' at ' + d.email : ''} soon.`;
+  }
+
+  dlg.addEventListener('close', () => {
+    if (!sent) return;
+    sent = false; form.reset(); Object.keys(sel).forEach((k) => delete sel[k]);
+    dlg.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    form.hidden = false; done.hidden = true; show(0);
+  });
+
+  // any element with data-brief opens the form
+  document.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest('[data-brief]');
+    if (!t) return;
+    e.preventDefault();
+    const nav = document.getElementById('nav');
+    if (nav?.classList.contains('open')) document.querySelector<HTMLElement>('.burger')?.click();   // close the mobile menu
+    openDialog(dlg);
+    if (!sent) show(i);
+  });
+  show(0);
+</script>

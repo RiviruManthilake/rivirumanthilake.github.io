@@ -4,7 +4,6 @@ const links = [
   { href: '/', label: 'Home' },
   { href: '/work/', label: 'Work' },
   { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
 ];
 ---
 <header class="header" transition:persist>
@@ -16,7 +15,7 @@ const links = [
       <nav class="nav" id="nav">
         <span class="pill" aria-hidden="true"></span>
         {links.map((l, i) => <a href={l.href} data-link style={`--i:${i}`}>{l.label}</a>)}
-        <a href="/contact/" class="cta" style={`--i:${links.length}`}>Let's talk</a>
+        <a href="#brief" class="cta" data-brief style={`--i:${links.length}`}>Let's talk</a>
       </nav>
     </div>
   </div>

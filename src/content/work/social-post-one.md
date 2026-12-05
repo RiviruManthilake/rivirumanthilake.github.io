@@ -1,11 +1,11 @@
 ---
-title: "Summer Sale Social Post"
+title: "Summer Sale Campaign"
 type: "post"
 cover: "/work/sample-1.svg"
+gallery: ["/work/sample-4.svg", "/work/sample-5.svg"]
 date: 2026-10-01
 client: "Sample Client"
-description: "A bold social media post designed for a seasonal campaign."
-skills: ["Photoshop", "Illustrator"]
+description: "A full social media campaign: launch poster, story series and carousel, designed as one consistent system."
+skills: ["Photoshop", "Illustrator", "Art direction"]
 featured: true
 ---
-Longer notes about this piece go here (optional).
