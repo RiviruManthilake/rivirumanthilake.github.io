@@ -1,0 +1,88 @@
+---
+import WorkCard from "./WorkCard.astro";
+import { getCollection } from "astro:content";
+import { toWork } from "../lib/work";
+
+const PAGE_SIZE = 24; // works per page
+const items = (await getCollection("work"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map(toWork);
+const filters = [
+  { key: "all", label: "All" },
+  { key: "post", label: "Posts" },
+  { key: "video", label: "Videos" },
+  { key: "website", label: "Websites" },
+  { key: "branding", label: "Branding" },
+];
+---
+
+<div class="gallery" data-work-page data-size={PAGE_SIZE}>
+  <div
+    class="filters enter"
+    style="--d:.24s"
+    role="group"
+    aria-label="Filter work"
+  >
+    {filters.map((f) => (
+      <button
+        class:list={["chip", { on: f.key === "all" }]}
+        data-filter={f.key}
+      >
+        {f.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="grid">
+    {items.map((w, i) => (
+      <div class="item" data-type={w.type} hidden={i >= PAGE_SIZE}>
+        <WorkCard work={w} />
+      </div>
+    ))}
+  </div>
+  <p class="empty" hidden>Nothing in this category yet.</p>
+  <nav class="pager" aria-label="Pages" hidden></nav>
+</div>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 2rem 0 2.5rem;
+    scroll-margin-top: 7rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.4rem;
+  }
+  .item.pop {
+    animation: pop 0.7s var(--ease) both;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  .empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 4rem 0;
+  }
+  .pager {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 3rem;
+  }
+  .pager :global(.chip) {
+    min-width: 2.6rem;
+  }
+  .pager :global(.chip:disabled) {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+</style>

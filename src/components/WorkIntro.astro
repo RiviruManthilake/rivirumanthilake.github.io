@@ -1,0 +1,25 @@
+---
+import NetworkBg from "./NetworkBg.astro";
+---
+
+<div class="netwrap">
+  <NetworkBg />
+</div>
+<p class="eyebrow enter">Portfolio</p>
+<h1 class="page-title enter" style="--d:.08s">
+  Selected <span class="grad-text">work</span>
+</h1>
+<p class="lead enter" style="--d:.16s">
+  Websites, campaigns, posts, videos and branding. Open any project to see
+  every image and the story behind it.
+</p>
+
+<style>
+  .netwrap {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 560px;
+    z-index: -1;
+    pointer-events: none;
+  }
+</style>
