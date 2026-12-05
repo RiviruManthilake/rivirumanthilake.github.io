@@ -637,4 +637,20 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
     openDialog(dlg);
   });
   show(0);
+
+  // full reset on close: every field, chip, step and message starts fresh
+  function resetAll() {
+    sent = false;
+    form.reset();
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((el) => { el.value = ''; });
+    Object.keys(sel).forEach((k) => delete sel[k]);
+    dlg.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    err.hidden = true;
+    form.hidden = false;
+    done.hidden = true;
+    send.disabled = false; send.textContent = 'Send brief →';
+    (dlg.querySelector('.shell') as HTMLElement).scrollTop = 0;
+    show(0);
+  }
+  dlg.addEventListener('close', resetAll);
 </script>

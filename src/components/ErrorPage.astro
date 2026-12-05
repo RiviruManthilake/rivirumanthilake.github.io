@@ -1,9 +1,12 @@
 ---
+import ErrorArt from './ErrorArt.astro';
 import { SECTIONS } from '../config';
 import type { ErrorInfo } from '../lib/errors';
 
 interface Props extends ErrorInfo { showPath?: boolean }
 const { code, label, title, text, retry = false, showPath = false } = Astro.props;
+const ART: Record<string, string> = { '404': 'wire', '403': 'lock', '500': 'server', '503': 'server', Offline: 'offline' };
+const art = ART[code] ?? 'generic';
 const quick = [
   { href: '/work/', label: 'Work' },
   { href: '/about/', label: 'About' },
@@ -11,13 +14,7 @@ const quick = [
 ];
 ---
 <section class="err container">
-  <svg class="wire enter" viewBox="0 0 260 36" width="260" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-    <circle cx="8" cy="18" r="5" fill="currentColor" stroke="none" />
-    <path d="M14 18H104" />
-    <path class="gap" d="M112 18H148" stroke-dasharray="1 8" />
-    <path d="M156 18H246" />
-    <circle cx="252" cy="18" r="5" fill="currentColor" stroke="none" />
-  </svg>
+  <ErrorArt kind={art} />
   <p class="eyebrow enter" style="--d:.06s">{label}</p>
   <h1 class:list={['code', 'grad-text', 'enter', { word: code.length > 3 }]} style="--d:.12s">{code}</h1>
   <h2 class="title enter" style="--d:.2s">{title}</h2>
