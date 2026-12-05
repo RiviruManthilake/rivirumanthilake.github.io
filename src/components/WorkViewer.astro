@@ -26,8 +26,8 @@ import Icon from './Icon.astro';
   .x { position: absolute; top: .9rem; right: .9rem; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--text); background: rgba(18, 18, 20, .75); border: 1px solid rgba(255, 255, 255, .12); transition: transform .5s var(--ease), border-color .3s; }
   .x:hover { transform: rotate(90deg); border-color: var(--orange); }
   .stage { position: relative; background: #050507; height: min(80dvh, 780px); }
-  .media { position: absolute; inset: 0; display: grid; place-items: center; }
-  .media :global(img) { max-width: 100%; max-height: 100%; object-fit: contain; animation: swap .6s var(--ease) both; }
+  .media { position: absolute; inset: 0; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .media :global(img) { width: 100%; height: 100%; object-fit: contain; animation: swap .6s var(--ease) both; }
   .media :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; animation: swap .6s var(--ease) both; }
   @keyframes swap { from { opacity: 0; transform: scale(.985); } }
   .arrow { position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(18, 18, 20, .7); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .3s, scale .4s var(--ease); }
@@ -108,7 +108,7 @@ import Icon from './Icon.astro';
     $('v-desc').textContent = w.description;
     const meta = $('v-meta'); meta.innerHTML = '';
     const row = (k: string, v: string) => { if (v) { meta.appendChild(mk('dt', '', k)); meta.appendChild(mk('dd', '', v)); } };
-    row('Client', w.client);
+    row(w.clientLabel || 'Client', w.client);
     row('Date', new Date(w.date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
     const tags = $('v-skills'); tags.innerHTML = ''; tags.hidden = !w.skills.length;
     w.skills.forEach((s: string) => tags.appendChild(mk('span', '', s)));

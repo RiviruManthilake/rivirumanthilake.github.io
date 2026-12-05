@@ -1,0 +1,79 @@
+---
+const { density = 1 } = Astro.props;
+---
+<canvas class="netbg" data-net data-density={density} aria-hidden="true"></canvas>
+
+<style>
+  .netbg {
+    position: absolute; z-index: -1; pointer-events: none;
+    inset: -2rem -3rem; width: calc(100% + 6rem); height: calc(100% + 4rem);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 78%);
+  }
+</style>
+
+<script>
+  type N = { x: number; y: number; vx: number; vy: number; r: number; tw: number; ph: number };
+
+  function start(c: HTMLCanvasElement) {
+    const ctx = c.getContext('2d')!;
+    const density = Number(c.dataset.density) || 1;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, nodes: N[] = [], visible = true, last = performance.now();
+    const MAXD = 140;
+
+    function size() {
+      const r = c.getBoundingClientRect(); w = r.width; h = r.height;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(90, Math.max(18, (w * h) / 16000)) * density);
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.2,
+        r: 1 + Math.random() * 1.6, tw: 0.5 + Math.random() * 1.5, ph: Math.random() * 6.28,
+      }));
+    }
+
+    function draw(now: number) {
+      const dt = Math.min(50, now - last) / 16.67; last = now;
+      ctx.clearRect(0, 0, w, h);
+      for (const n of nodes) {
+        n.x += n.vx * dt; n.y += n.vy * dt;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+      }
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, d2 = dx * dx + dy * dy;
+        if (d2 < MAXD * MAXD) {
+          ctx.strokeStyle = `rgba(255,122,42,${(1 - Math.sqrt(d2) / MAXD) * 0.2})`;
+          ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+        }
+      }
+      for (const n of nodes) {
+        const k = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.001 * n.tw + n.ph));
+        ctx.fillStyle = `rgba(255,160,80,${k * 0.75})`;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.283); ctx.fill();
+      }
+    }
+
+    function loop(now: number) {
+      if (!c.isConnected) return;
+      requestAnimationFrame(loop);
+      if (visible && !document.hidden) draw(now);
+    }
+
+    size();
+    new ResizeObserver(() => { size(); if (reduce) draw(performance.now()); }).observe(c);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(c);
+    if (reduce) draw(performance.now()); else requestAnimationFrame(loop);
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-net]').forEach((c) => {
+      if (c.dataset.on) return; c.dataset.on = '1'; start(c);
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>

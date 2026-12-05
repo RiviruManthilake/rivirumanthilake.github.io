@@ -11,16 +11,19 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
     <button type="button" class="x" data-close aria-label="Close"><Icon name="close" /></button>
     <div class="progress" aria-hidden="true"><i></i></div>
 
-    <form id="brief-form" novalidate>
+    <form id="brief-form" novalidate autocomplete="off">
       <p class="eyebrow" id="brief-step"></p>
+      <p class="note">Everything is required unless it says optional.</p>
 
       <section data-step>
         <h2 id="brief-title">Let's start with you</h2>
         <p class="hint">Who am I speaking with?</p>
         <div class="chips">{roles.map((r) => <button type="button" class="chip" data-group="role" aria-pressed="false">{r}</button>)}</div>
         <div class="row">
-          <label>Your name<input name="name" required autocomplete="name" /></label>
-          <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+          <label>Your name
+            <input name="visitor_name" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+          </label>
+          <label>Email<input name="email" type="email" autocomplete="email" /></label>
         </div>
       </section>
 
@@ -34,7 +37,7 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
         <h2>Tell me about it</h2>
         <p class="hint">What are you trying to achieve? Ideas, opinions and references are all welcome.</p>
         <label>Your idea<textarea name="details" rows="5" placeholder="The more context, the better I can help."></textarea></label>
-        <label>Link to references or existing work (optional)<input name="link" type="url" placeholder="https://" /></label>
+        <label>Link to references or existing work (optional)<input name="link" type="url" placeholder="https://" autocomplete="off" /></label>
       </section>
 
       <section data-step hidden>
@@ -43,7 +46,9 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
         <div class="chips">{times.map((r) => <button type="button" class="chip" data-group="timeline" aria-pressed="false">{r}</button>)}</div>
         <p class="q">Best way to reach you</p>
         <div class="chips">{contacts.map((r) => <button type="button" class="chip" data-group="contact_method" aria-pressed="false">{r}</button>)}</div>
-        <label>Phone or WhatsApp number (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
+        <label>Phone or WhatsApp number (needed for WhatsApp or a call, otherwise optional)
+          <input name="phone" type="tel" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+        </label>
       </section>
 
       <input class="trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -70,6 +75,7 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
   .x:hover { transform: rotate(90deg); border-color: var(--orange); }
   .progress { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--line); }
   .progress i { display: block; height: 100%; width: 25%; background: var(--grad); transition: width .7s var(--ease); }
+  .note { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
   h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: .5rem 0 .4rem; }
   .hint { color: var(--muted); margin-bottom: 1.3rem; }
   .q { margin: 1.2rem 0 .7rem; font-weight: 600; }
@@ -82,7 +88,7 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
   input, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; resize: vertical; transition: border-color .4s var(--ease), box-shadow .4s var(--ease); }
   input:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255, 138, 31, .15); }
   .trap { position: absolute; left: -9999px; opacity: 0; }
-  .err { color: #ff8a7a; margin-top: 1rem; font-size: .92rem; }
+  .err { color: #ff8a7a; margin-top: 1rem; font-size: .92rem; animation: step .4s var(--ease); }
   .actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
   .actions .btn { cursor: pointer; font: inherit; font-weight: 600; }
   .actions [data-next], .actions [data-send] { margin-left: auto; }
@@ -109,24 +115,38 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
   const sel: Record<string, string[]> = {};
   let i = 0, sent = false;
 
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const val = (n: string) => field(n).value.trim();
+
   function show(n: number) {
     i = n; err.hidden = true;
     steps.forEach((s, k) => (s.hidden = k !== n));
     bar.style.width = ((n + 1) / steps.length) * 100 + '%';
     label.textContent = `Step ${n + 1} of ${steps.length}`;
     back.hidden = n === 0; next.hidden = n === steps.length - 1; send.hidden = n !== steps.length - 1;
-    steps[n].querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
   }
   function fail(msg: string) { err.textContent = msg; err.hidden = false; }
 
-  function valid() {
+  // returns an error message, or null when the current step is complete
+  function check(): string | null {
     if (i === 0) {
-      for (const el of Array.from(steps[0].querySelectorAll<HTMLInputElement>('input'))) { if (!el.reportValidity()) return false; }
+      if (!sel.role?.length) return 'Please choose who you are.';
+      if (!val('visitor_name')) return 'Please tell me your name.';
+      if (!val('email') || !field('email').checkValidity()) return 'Please enter a valid email address.';
     }
-    if (i === 1 && !(sel.needs?.length)) { fail('Pick at least one so I know where to start.'); return false; }
-    return true;
+    if (i === 1 && !sel.needs?.length) return 'Pick at least one so I know where to start.';
+    if (i === 2) {
+      if (!val('details')) return 'Please describe your idea, even in a sentence or two.';
+      if (val('link')) { try { new URL(val('link')); } catch { return "That link doesn't look right. Include https://"; } }
+    }
+    if (i === 3) {
+      if (!sel.timeline?.length) return 'Please choose when you need it.';
+      if (!sel.contact_method?.length) return 'Please choose how I should reach you.';
+      if (/WhatsApp|Phone/.test(sel.contact_method[0]) && !val('phone')) return 'Add your number so I can reach you that way.';
+    }
+    return null;
   }
-  function go() { if (valid()) show(i + 1); }
+  function go() { const m = check(); if (m) return fail(m); show(i + 1); }
 
   dlg.addEventListener('click', (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLElement>('.chip[data-group]');
@@ -143,12 +163,16 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (i < steps.length - 1) return go();
+    const m = check(); if (m) return fail(m);
+
     const data: Record<string, string> = {};
     new FormData(form).forEach((v, k) => (data[k] = String(v)));
     Object.entries(sel).forEach(([k, v]) => (data[k] = v.join(', ')));
-    if (data._gotcha) return finish(data);                       // bot trap
+    data.name = data.visitor_name; delete data.visitor_name;   // the input has an odd name so password managers leave it alone
+    if (data._gotcha) return finish(data);                      // bot trap
     delete data._gotcha;
     data._subject = `New project brief from ${data.name}`;
+
     const endpoint = dlg.dataset.endpoint || '', email = dlg.dataset.email || '';
     send.disabled = true; send.textContent = 'Sending…';
     try {
@@ -177,15 +201,13 @@ const contacts = ['Email', 'WhatsApp', 'Phone call'];
     form.hidden = false; done.hidden = true; show(0);
   });
 
-  // any element with data-brief opens the form
   document.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest('[data-brief]');
     if (!t) return;
     e.preventDefault();
     const nav = document.getElementById('nav');
-    if (nav?.classList.contains('open')) document.querySelector<HTMLElement>('.burger')?.click();   // close the mobile menu
+    if (nav?.classList.contains('open')) document.querySelector<HTMLElement>('.burger')?.click();
     openDialog(dlg);
-    if (!sent) show(i);
   });
   show(0);
 </script>

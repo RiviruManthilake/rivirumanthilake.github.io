@@ -2,8 +2,7 @@
 export const SITE = {
   name: 'Riviru Manthilake',
   url: 'https://rivirumanthilake.github.io',
-  description:
-    'Riviru Manthilake is a full-stack web developer, AI research assistant and graphic designer from Sri Lanka. Web apps, APIs, security, neural networks, graphic design and video.',
+  description: 'Full-stack developer and designer from Sri Lanka: web apps, APIs, security, neural networks, graphic design and video.',
   ogImage: '/og.png',
   email: 'your-email@example.com',                       // TODO
   formEndpoint: 'https://formspree.io/f/YOUR_FORM_ID',   // TODO: your Formspree form (see notes)
@@ -40,3 +39,6 @@ export const SKILLS = [
 
 // TODO: change to what you really plan to learn
 export const LEARNING = ['Deploying and optimising ML models', 'Advanced model architectures', 'Cinematic colour grading', 'Real-time 3D on the web'];
+
+// Switch whole sections on or off
+export const SECTIONS = { recognition: true };

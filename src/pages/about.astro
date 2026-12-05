@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Timeline from '../components/Timeline.astro';
 import Skills from '../components/Skills.astro';
 import Icon from '../components/Icon.astro';
+import NetworkBg from '../components/NetworkBg.astro';
 import { SITE, TIMELINE } from '../config';
 
 const facts = [
@@ -19,8 +20,9 @@ const highlights = [
   { big: 'VP', small: 'Vice President, Kingswood Media Network' },
 ];
 ---
-<Layout title="About Riviru Manthilake | Full-Stack Developer and AI Research Assistant, Sri Lanka" description="Riviru Manthilake: Kingswood College alumnus, former Vice President of Kingswood Media Network, builder of its competition portal, and pre-university research assistant at the University of Peradeniya's AI research centre.">
+<Layout title="About Riviru Manthilake | Developer & AI Research Assistant" description="About Riviru Manthilake: Kingswood College alumnus, media network VP and AI research assistant at the University of Peradeniya." ctaLead="Prefer a proper" ctaAccent="conversation?" ctaText="Answer four quick questions and I'll reply with next steps.">
   <section class="page container">
+    <NetworkBg />
     <div class="intro">
       <div>
         <p class="eyebrow enter"><b>02</b> About</p>
@@ -58,6 +60,7 @@ const highlights = [
   </section>
 
   <section class="sec container">
+    <NetworkBg density={1.1} />
     <div class="reveal head">
       <p class="eyebrow"><b>03</b> Experience</p>
       <h2>The path <span class="grad-text">so far</span></h2>
@@ -80,10 +83,6 @@ const highlights = [
           <Icon name="arrow" size={18} />
         </a>
       ))}
-    </div>
-    <div class="banner reveal" style="margin-top:2.5rem">
-      <div><h2>Prefer a <span class="grad-text">proper conversation?</span></h2><p>Answer four quick questions and I'll reply with next steps.</p></div>
-      <a class="btn primary" href="#brief" data-brief>Let's talk →</a>
     </div>
   </section>
 </Layout>
@@ -126,4 +125,5 @@ const highlights = [
     .me { width: 220px; }
     .stat + .stat { border-left: 0; border-top: 1px solid var(--line); }
   }
+  .page, .sec { position: relative; isolation: isolate; }
 </style>

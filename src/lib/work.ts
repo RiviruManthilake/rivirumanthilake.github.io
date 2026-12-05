@@ -1,18 +1,23 @@
 import type { CollectionEntry } from 'astro:content';
 
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
 export function toWork(e: CollectionEntry<'work'>) {
   const d = e.data;
   return {
-    id: e.id,
-    title: d.title,
-    type: d.type as string,
-    description: d.description,
-    client: d.client ?? '',
-    date: d.date.toISOString().slice(0, 10),
-    skills: d.skills,
-    images: [d.cover, ...(d.gallery ?? [])],
-    videoUrl: d.videoUrl ?? '',
-    liveUrl: d.liveUrl ?? '',
+    id: e.id, title: d.title, type: d.type as string, description: d.description,
+    client: d.client ?? '', clientLabel: 'Client', date: iso(d.date), skills: d.skills,
+    images: [d.cover, ...(d.gallery ?? [])], videoUrl: d.videoUrl ?? '', liveUrl: d.liveUrl ?? '',
   };
 }
 export type Work = ReturnType<typeof toWork>;
+
+// moments use the same viewer as work
+export function toMoment(e: CollectionEntry<'moments'>): Work {
+  const d = e.data;
+  return {
+    id: e.id, title: d.title, type: d.category, description: d.caption,
+    client: d.event ?? '', clientLabel: 'Event', date: iso(d.date), skills: [],
+    images: d.images, videoUrl: '', liveUrl: '',
+  };
+}

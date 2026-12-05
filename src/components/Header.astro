@@ -1,9 +1,11 @@
 ---
 import Logo from './Logo.astro';
+import { SECTIONS } from '../config';
 const links = [
   { href: '/', label: 'Home' },
   { href: '/work/', label: 'Work' },
   { href: '/about/', label: 'About' },
+  ...(SECTIONS.recognition ? [{ href: '/recognition/', label: 'Recognition' }] : []),
 ];
 ---
 <header class="header" transition:persist>

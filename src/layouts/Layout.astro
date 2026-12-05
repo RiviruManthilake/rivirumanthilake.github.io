@@ -7,8 +7,8 @@ import WorkViewer from '../components/WorkViewer.astro';
 import { ClientRouter } from 'astro:transitions';
 import { SITE } from '../config';
 
-interface Props { title: string; description?: string; image?: string; noindex?: boolean }
-const { title, description = SITE.description, image = SITE.ogImage, noindex = false } = Astro.props;
+interface Props { title: string; description?: string; image?: string; noindex?: boolean; ctaLead?: string; ctaAccent?: string; ctaText?: string }
+const { title, description = SITE.description, image = SITE.ogImage, noindex = false, ctaLead, ctaAccent, ctaText } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
@@ -70,7 +70,7 @@ const schema = {
   <body>
     <Header />
     <main><slot /></main>
-    <Footer />
+    <Footer ctaLead={ctaLead} ctaAccent={ctaAccent} ctaText={ctaText} />
     <Brief />
     <WorkViewer />
   </body>

@@ -1,5 +1,5 @@
 ---
-interface Item { tag: string; title: string; place: string; text: string }
+interface Item { tag: string; title: string; place: string; text: string; image?: string }
 const { items, zigzag = false } = Astro.props as { items: Item[]; zigzag?: boolean };
 ---
 <ol class:list={['tl', { zig: zigzag }]}>
@@ -7,6 +7,7 @@ const { items, zigzag = false } = Astro.props as { items: Item[]; zigzag?: boole
     <li class="reveal" style={`--d:${Math.min(i, 4) * 0.08}s`}>
       <span class="dot"></span>
       <div class="body">
+        {it.image && <img class="shot" src={it.image} alt={it.title} loading="lazy" decoding="async" />}
         <p class="tag">{it.tag}</p>
         <h3>{it.title}</h3>
         <p class="place">{it.place}</p>
@@ -25,6 +26,8 @@ const { items, zigzag = false } = Astro.props as { items: Item[]; zigzag?: boole
   h3 { font-size: 1.35rem; margin: .25rem 0; }
   .place { color: var(--text); opacity: .85; font-size: .95rem; }
   .text { color: var(--muted); margin-top: .5rem; max-width: 60ch; }
+
+  .shot { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin-bottom: 1rem; }
 
   /* ===== zigzag layout (About page) ===== */
   .tl.zig .body {
