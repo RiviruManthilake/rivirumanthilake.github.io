@@ -1,0 +1,32 @@
+---
+import Skills from "../components/Skills.astro";
+---
+<section class="sec container">
+    <div class="reveal head">
+      <p class="eyebrow">
+        Skills
+      </p>
+      <h2>
+        Tools and <span class="grad-text">disciplines</span>
+      </h2>
+    </div>
+    <Skills />
+  </section>
+
+<style>
+  .sec {
+    padding: 4rem 0;
+  }
+  .head {
+    margin-bottom: 2.6rem;
+  }
+  h2 {
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    margin-top: 0.7rem;
+  }
+  .page,
+  .sec {
+    position: relative;
+    isolation: isolate;
+  }
+</style>

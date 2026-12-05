@@ -1,0 +1,62 @@
+---
+import WorkCard from "../components/WorkCard.astro";
+import { getCollection } from "astro:content";
+import { toMoment } from "../lib/work";
+
+const live = ({ data }: any) => !(import.meta.env.PROD && data.draft); // drafts only show in dev
+const moments = (await getCollection("moments", live))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map(toMoment);
+const M_SIZE = 12; // moments per page
+---
+<section class="sec container" id="moments">
+    <div class="head reveal">
+      <p class="eyebrow">
+        Moments
+      </p>
+      <h2>
+        Competitions &amp; <span class="grad-text">events</span>
+      </h2>
+    </div>
+    {moments.length ? (
+      <>
+        <div class="mgrid" data-paged data-size={M_SIZE}>
+          {moments.map((m) => (
+            <div>
+              <WorkCard work={m} />
+            </div>
+          ))}
+        </div>
+        <nav class="pager" aria-label="Moment pages" hidden></nav>
+      </>
+    ) : (
+      <p class="empty">Photos from competitions and events are coming soon.</p>
+    )}
+  </section>
+
+<style>
+  .rel,
+  .sec {
+    position: relative;
+    isolation: isolate;
+  }
+  .sec {
+    padding: 3.5rem 0;
+  }
+  .head {
+    margin-bottom: 2.4rem;
+  }
+  h2 {
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    margin-top: 0.7rem;
+  }
+  .empty {
+    color: var(--muted);
+    padding: 2rem 0;
+  }
+  .mgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.3rem;
+  }
+</style>

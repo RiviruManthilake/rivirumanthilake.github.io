@@ -1,16 +1,22 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import FeaturedWork from '../components/FeaturedWork.astro';
-import HomeSections from '../components/HomeSections.astro';
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero.astro";
+import FeaturedWork from "../components/FeaturedWork.astro";
+import HomeSections from "../components/HomeSections.astro";
 ---
-<Layout title="Riviru Manthilake | Full-Stack Developer & Creative" ctaLead="Got something" ctaAccent="in mind?" ctaText="Answer a few quick questions and I'll get back to you with ideas.">
+
+<Layout
+  title="Riviru Manthilake • Full-Stack Developer, AI Research Assistant & Creative"
+  ctaLead="Got something"
+  ctaAccent="in mind?"
+  ctaText="Answer a few quick questions and I'll get back to you with ideas."
+>
   <Hero />
   <FeaturedWork />
   <HomeSections />
 </Layout>
 
 <script>
-  import '../scripts/hero-scene.ts';
-  import '../scripts/sri-lanka-time.ts';
+  import "../scripts/hero-scene.ts";
+  import "../scripts/sri-lanka-time.ts";
 </script>

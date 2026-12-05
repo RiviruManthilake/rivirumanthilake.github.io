@@ -1,0 +1,35 @@
+---
+import Timeline from "../components/Timeline.astro";
+import NetworkBg from "../components/NetworkBg.astro";
+import { TIMELINE } from "../config";
+---
+<section class="sec container">
+    <NetworkBg density={1.1} />
+    <div class="reveal head">
+      <p class="eyebrow">
+        Experience
+      </p>
+      <h2>
+        The path <span class="grad-text">so far</span>
+      </h2>
+    </div>
+    <Timeline items={TIMELINE} zigzag />
+  </section>
+
+<style>
+  .sec {
+    padding: 4rem 0;
+  }
+  .head {
+    margin-bottom: 2.6rem;
+  }
+  h2 {
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    margin-top: 0.7rem;
+  }
+  .page,
+  .sec {
+    position: relative;
+    isolation: isolate;
+  }
+</style>

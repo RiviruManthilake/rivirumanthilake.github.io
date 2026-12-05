@@ -1,0 +1,169 @@
+---
+import NetworkBg from "../components/NetworkBg.astro";
+
+const facts = [
+  { k: "Based in", v: "Sri Lanka" },
+  { k: "School", v: "Kingswood College · A/L Physical Science" },
+  {
+    k: "Research",
+    v: "Multidisciplinary AI Research Centre, University of Peradeniya",
+  },
+  { k: "Focus", v: "Full-stack development, AI and creative design" },
+];
+---
+<section class="page container">
+    <NetworkBg />
+    <div class="intro">
+      <div>
+        <p class="eyebrow enter">
+          About
+        </p>
+        <h1 class="page-title enter" style="--d:.08s">
+          Logic and craft, <span class="grad-text">in one place</span>
+        </h1>
+        <div class="story enter" style="--d:.16s">
+          <p>
+            I'm Riviru, a developer and creative from Sri Lanka. I like work
+            that sits where logic meets craft: a clean interface, the API behind
+            it, and the visual story around both.
+          </p>
+          <p>
+            It began at Kingswood College, where I studied the Physical Science
+            stream and spent my free time in the Kingswood Media Network and the
+            Kingswood Astronomical Society, designing posters, campaigns and
+            identities. Leading the media network as Vice President taught me
+            how to bring a team along with an idea.
+          </p>
+          <p>
+            Then I was asked to build its official web portal. I designed and
+            developed all of it, from the interface to the backend and security.
+            It became the first competition management system of its kind in Sri
+            Lanka, and today the current committees run it. Along the way I won
+            several all-island inter-school championships in the technical
+            category, and in 2025 I was named Computer Technician of the Year.
+          </p>
+          <p>
+            Curious about what happens inside the models we use every day, I
+            joined the Multidisciplinary AI Research Centre at the University of
+            Peradeniya as a pre-university research assistant. There I learned
+            how neural networks are designed and trained, and built IoT hardware
+            that connects with our models. My science-stream mathematics and my
+            programming background did the heavy lifting.
+          </p>
+          <p>
+            Away from the keyboard, I'm drawn to cinematography and creative
+            direction, and that is why the things I build tend to look as
+            considered as they work.
+          </p>
+        </div>
+      </div>
+
+      <aside class="side enter" style="--d:.24s">
+        <figure class="me">
+          <img
+            src="/profile.png"
+            alt="Riviru Manthilake"
+            width="420"
+            height="420"
+            onerror="this.closest('figure').style.display='none'"
+          />
+        </figure>
+        <dl class="facts">
+          {facts.map((f) => (
+            <div>
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <a class="btn primary" href="#brief" data-brief>
+          Let's talk →
+        </a>
+      </aside>
+    </div>
+  </section>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .story {
+    display: grid;
+    gap: 1.1rem;
+    color: var(--muted);
+    font-size: 1.08rem;
+    max-width: 62ch;
+  }
+  .story p:first-child {
+    color: var(--text);
+    font-size: 1.25rem;
+  }
+  .side {
+    position: sticky;
+    top: 7rem;
+    display: grid;
+    gap: 1.6rem;
+    justify-items: center;
+  }
+  .me {
+    padding: 8px;
+    border-radius: 50%;
+    background: var(--grad);
+    aspect-ratio: 1;
+    width: min(100%, 320px);
+    box-shadow: 0 30px 90px -20px rgba(255, 90, 40, 0.45);
+  }
+  .me img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 6px solid var(--bg);
+  }
+  .facts {
+    width: 100%;
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .facts > div {
+    padding: 1rem 1.3rem;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .facts > div + div {
+    border-top: 1px solid var(--line);
+  }
+  .facts dt {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .facts dd {
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+      order: -1;
+    }
+    .me {
+      width: 220px;
+    }
+  }
+  .page,
+  .sec {
+    position: relative;
+    isolation: isolate;
+  }
+</style>
