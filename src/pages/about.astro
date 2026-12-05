@@ -4,6 +4,20 @@ import Timeline from '../components/Timeline.astro';
 import Skills from '../components/Skills.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, TIMELINE } from '../config';
+
+const facts = [
+  { k: 'Based in', v: 'Sri Lanka' },
+  { k: 'School', v: 'Kingswood College · A/L Physical Science' },
+  { k: 'Research', v: 'Multidisciplinary AI Research Centre, University of Peradeniya' },
+  { k: 'Focus', v: 'Full-stack development, AI and creative design' },
+];
+// TODO: check these claims are exactly right before publishing
+const highlights = [
+  { big: '2025', small: 'Computer Technician of the Year' },
+  { big: 'Several', small: 'All-island technical category championships' },
+  { big: 'First', small: 'Competition management system of its kind in Sri Lanka' },
+  { big: 'VP', small: 'Vice President, Kingswood Media Network' },
+];
 ---
 <Layout title="About Riviru Manthilake | Full-Stack Developer and AI Research Assistant, Sri Lanka" description="Riviru Manthilake: Kingswood College alumnus, former Vice President of Kingswood Media Network, builder of its competition portal, and pre-university research assistant at the University of Peradeniya's AI research centre.">
   <section class="page container">
@@ -19,24 +33,45 @@ import { SITE, TIMELINE } from '../config';
           <p>Away from the keyboard, I'm drawn to cinematography and creative direction, and that is why the things I build tend to look as considered as they work.</p>
         </div>
       </div>
-      <figure class="me enter" style="--d:.24s">
-        <img src="/profile.png" alt="Riviru Manthilake" width="420" height="420" onerror="this.closest('figure').style.display='none'" />
-      </figure>
+
+      <aside class="side enter" style="--d:.24s">
+        <figure class="me">
+          <img src="/profile.png" alt="Riviru Manthilake" width="420" height="420" onerror="this.closest('figure').style.display='none'" />
+        </figure>
+        <dl class="facts">
+          {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+        </dl>
+        <a class="btn primary" href="#brief" data-brief>Let's talk →</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="strip container">
+    <div class="stats">
+      {highlights.map((h, i) => (
+        <div class="stat reveal" style={`--d:${i * 0.08}s`}>
+          <b class="grad-text">{h.big}</b>
+          <span>{h.small}</span>
+        </div>
+      ))}
     </div>
   </section>
 
   <section class="sec container">
-    <div class="reveal"><p class="eyebrow"><b>03</b> Experience</p><h2>The path <span class="grad-text">so far</span></h2></div>
-    <div class="tlwrap"><Timeline items={TIMELINE} /></div>
+    <div class="reveal head">
+      <p class="eyebrow"><b>03</b> Experience</p>
+      <h2>The path <span class="grad-text">so far</span></h2>
+    </div>
+    <Timeline items={TIMELINE} zigzag />
   </section>
 
   <section class="sec container">
-    <div class="reveal" style="margin-bottom:2.2rem"><p class="eyebrow"><b>04</b> Skills</p><h2>Tools and <span class="grad-text">disciplines</span></h2></div>
+    <div class="reveal head"><p class="eyebrow"><b>04</b> Skills</p><h2>Tools and <span class="grad-text">disciplines</span></h2></div>
     <Skills />
   </section>
 
   <section class="sec container" id="connect">
-    <div class="reveal" style="margin-bottom:2.2rem"><p class="eyebrow"><b>05</b> Connect</p><h2>Find me <span class="grad-text">anywhere</span></h2></div>
+    <div class="reveal head"><p class="eyebrow"><b>05</b> Connect</p><h2>Find me <span class="grad-text">anywhere</span></h2></div>
     <div class="socials">
       {SITE.socials.map((s, i) => (
         <a class="reveal" style={`--d:${i * 0.06}s`} href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
@@ -57,16 +92,38 @@ import { SITE, TIMELINE } from '../config';
   .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
   .story { display: grid; gap: 1.1rem; color: var(--muted); font-size: 1.08rem; max-width: 62ch; }
   .story p:first-child { color: var(--text); font-size: 1.25rem; }
-  .me { position: sticky; top: 7rem; padding: 8px; border-radius: 50%; background: var(--grad); aspect-ratio: 1; width: min(100%, 380px); justify-self: center; box-shadow: 0 30px 90px -20px rgba(255, 90, 40, .45); }
+
+  .side { position: sticky; top: 7rem; display: grid; gap: 1.6rem; justify-items: center; }
+  .me { padding: 8px; border-radius: 50%; background: var(--grad); aspect-ratio: 1; width: min(100%, 320px); box-shadow: 0 30px 90px -20px rgba(255, 90, 40, .45); }
   .me img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 6px solid var(--bg); }
+  .facts { width: 100%; display: grid; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: hidden; }
+  .facts > div { padding: 1rem 1.3rem; display: grid; gap: .2rem; }
+  .facts > div + div { border-top: 1px solid var(--line); }
+  .facts dt { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); }
+  .facts dd { color: var(--text); font-size: .95rem; }
+
+  .strip { padding: 1rem 0 2rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); border: 1px solid var(--line); border-radius: 24px; background: var(--surface); overflow: hidden; }
+  .stat { padding: 2rem 1.6rem; display: grid; gap: .5rem; align-content: start; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat b { font-family: var(--font-display); font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1; letter-spacing: -.03em; }
+  .stat span { color: var(--muted); font-size: .95rem; }
+
   .sec { padding: 4rem 0; }
+  .head { margin-bottom: 2.6rem; }
   h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin-top: .7rem; }
-  .tlwrap { margin-top: 2.6rem; max-width: 780px; }
+
   .socials { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
   .socials a { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); transition: border-color .5s var(--ease), translate .6s var(--ease), opacity 1s var(--ease), transform 1s var(--ease); }
   .socials a:hover { border-color: var(--orange); translate: 0 -4px; }
   .ic { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; color: #140a05; background: var(--grad); }
   .txt { display: grid; flex: 1; min-width: 0; }
   .txt b { font-weight: 600; } .txt em { font-style: normal; color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 860px) { .intro { grid-template-columns: 1fr; } .me { position: static; order: -1; width: 220px; } }
+
+  @media (max-width: 860px) {
+    .intro { grid-template-columns: 1fr; }
+    .side { position: static; order: -1; }
+    .me { width: 220px; }
+    .stat + .stat { border-left: 0; border-top: 1px solid var(--line); }
+  }
 </style>

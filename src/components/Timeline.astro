@@ -1,18 +1,21 @@
 ---
 interface Item { tag: string; title: string; place: string; text: string }
-const { items } = Astro.props as { items: Item[] };
+const { items, zigzag = false } = Astro.props as { items: Item[]; zigzag?: boolean };
 ---
-<ol class="tl">
+<ol class:list={['tl', { zig: zigzag }]}>
   {items.map((it, i) => (
     <li class="reveal" style={`--d:${Math.min(i, 4) * 0.08}s`}>
       <span class="dot"></span>
-      <p class="tag">{it.tag}</p>
-      <h3>{it.title}</h3>
-      <p class="place">{it.place}</p>
-      <p class="text">{it.text}</p>
+      <div class="body">
+        <p class="tag">{it.tag}</p>
+        <h3>{it.title}</h3>
+        <p class="place">{it.place}</p>
+        <p class="text">{it.text}</p>
+      </div>
     </li>
   ))}
 </ol>
+
 <style>
   .tl { list-style: none; position: relative; display: grid; gap: 2.4rem; padding-left: 2rem; }
   .tl::before { content: ""; position: absolute; left: 5px; top: .5rem; bottom: .5rem; width: 1px; background: linear-gradient(var(--red), var(--orange), transparent); }
@@ -22,4 +25,23 @@ const { items } = Astro.props as { items: Item[] };
   h3 { font-size: 1.35rem; margin: .25rem 0; }
   .place { color: var(--text); opacity: .85; font-size: .95rem; }
   .text { color: var(--muted); margin-top: .5rem; max-width: 60ch; }
+
+  /* ===== zigzag layout (About page) ===== */
+  .tl.zig .body {
+    padding: 1.6rem 1.7rem; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
+    transition: border-color .5s var(--ease), translate .6s var(--ease);
+  }
+  .tl.zig .body:hover { border-color: rgba(255, 138, 31, .6); translate: 0 -4px; }
+  .tl.zig .text { max-width: none; }
+
+  @media (min-width: 861px) {
+    .tl.zig { display: flex; flex-direction: column; gap: 0; padding-left: 0; }
+    .tl.zig::before { left: 50%; translate: -50% 0; }
+    .tl.zig li { width: calc(50% - 2.2rem); margin-bottom: 1.6rem; }
+    .tl.zig li:nth-child(odd) { align-self: flex-start; }
+    .tl.zig li:nth-child(even) { align-self: flex-end; margin-top: -3.2rem; }
+    .tl.zig .dot { top: 1.8rem; }
+    .tl.zig li:nth-child(odd) .dot { left: auto; right: calc(-2.2rem - 5.5px); }
+    .tl.zig li:nth-child(even) .dot { left: calc(-2.2rem - 5.5px); }
+  }
 </style>
