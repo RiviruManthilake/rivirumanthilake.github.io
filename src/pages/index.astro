@@ -25,7 +25,7 @@ const skills = [
 ];
 ---
 
-<Layout title="Riviru Manthilake | Full-Stack Developer & Creative" ctaLead="Got something" ctaAccent="in mind?" ctaText="Answer a few quick questions and I'll come back to you with ideas.">
+<Layout title="Riviru Manthilake | Full-Stack Developer & Creative" ctaLead="Got something" ctaAccent="in mind?" ctaText="Answer a few quick questions and I'll get back to you with ideas.">
   <section class="hero" id="hero">
     <div class="orb a"></div>
     <div class="orb b"></div>
@@ -38,7 +38,7 @@ const skills = [
 
     <div class="container content">
       <p class="badge rise" style="--d:0.1s">
-        <i></i> Available for new projects
+        <i></i> <span id="lk-time">Hello from Sri Lanka</span>
       </p>
       <h1>
         <span class="line">
@@ -53,14 +53,11 @@ const skills = [
         </span>
       </h1>
       <p class="sub rise" style="--d:0.55s">
-        Hi, I'm <strong>Riviru Manthilake</strong> from Sri Lanka. I build web
-        products end to end, from the interface and APIs to security, with
-        Python and neural networks behind the AI features. I also design the
-        graphics and videos around them.
+        Hey, I'm <strong>Riviru</strong>. I build websites and the systems behind them, work with Python and neural networks, and design the posters and videos that go around it all. Based in Sri Lanka.
       </p>
       <div class="actions rise" style="--d:0.7s">
         <a class="btn primary" href="/work/">
-          View my work →
+          See my work →
         </a>
         <a class="btn ghost" href="/contact/">
           Get in touch
@@ -1821,4 +1818,17 @@ const skills = [
   }
   document.addEventListener("astro:page-load", mountHero);
   mountHero();
+</script>
+
+<script>
+  // shows the current time in Sri Lanka in the hero badge
+  function sriLankaTime() {
+    const el = document.getElementById('lk-time');
+    if (!el) return;
+    const t = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Colombo' }).format(new Date());
+    el.textContent = `It's ${t} in Sri Lanka right now`;
+  }
+  document.addEventListener('astro:page-load', sriLankaTime);
+  setInterval(sriLankaTime, 30000);
+  sriLankaTime();
 </script>

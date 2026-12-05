@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { SITE, SECTIONS } from '../config';
 const year = new Date().getFullYear();
-const { ctaLead = 'Got something', ctaAccent = 'in mind?', ctaText = "Answer a few quick questions and I'll come back to you with ideas." } = Astro.props;
+const { ctaLead = 'Got something', ctaAccent = 'in mind?', ctaText = "Answer a few quick questions and I'll get back to you with ideas." } = Astro.props;
 const nav = [
   { href: '/', label: 'Home' },
   { href: '/work/', label: 'Work' },
@@ -26,7 +26,7 @@ const what = ['Web apps and websites', 'APIs and backend', 'AI and automation', 
     <div class="cols">
       <div class="brand">
         <a href="/" class="logo" aria-label="Home"><Logo /></a>
-        <p>Full-stack developer and creative from Sri Lanka. Interfaces, APIs, security, AI, graphics and video, from one desk.</p>
+        <p>Full-stack developer and creative from Sri Lanka. Websites, APIs, AI, design and video, all from one desk.</p>
       </div>
       <nav aria-label="Footer navigation">
         <h3>Navigate</h3>

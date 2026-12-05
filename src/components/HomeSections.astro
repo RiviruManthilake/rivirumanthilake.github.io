@@ -3,15 +3,15 @@ import Timeline from './Timeline.astro';
 import Skills from './Skills.astro';
 import { TIMELINE } from '../config';
 const services = [
-  { n: '01', t: 'Build', d: 'Full-stack web products from the interface to the API, with security designed in from the first line. Clean, fast and made to be maintained.', tags: ['Frontend and UI/UX', 'Backend and APIs', 'Security'] },
-  { n: '02', t: 'Teach machines', d: 'Python and neural networks: designing and training models, then wiring them to real hardware that senses and responds.', tags: ['Python', 'Neural networks', 'IoT'] },
-  { n: '03', t: 'Create', d: 'Graphics, video, cinematography and creative direction that give a product a voice and a face people remember.', tags: ['Graphic design', 'Video', 'Direction'] },
+  { n: '01', t: 'Build', d: "Websites and web apps, front to back. I like clean interfaces, solid APIs, and security that's thought about from day one instead of bolted on at the end.", tags: ['Frontend and UI/UX', 'Backend and APIs', 'Security'] },
+  { n: '02', t: 'Work with AI', d: "Python and neural networks. I've designed and trained models, and built the IoT hardware that feeds them real-world input.", tags: ['Python', 'Neural networks', 'IoT'] },
+  { n: '03', t: 'Create', d: "Posters, campaigns, video, plus a lot of cinematography and creative direction. I care how things look and feel, not just whether they work.", tags: ['Graphic design', 'Video', 'Direction'] },
 ];
 ---
 <section class="sec container">
   <div class="reveal">
     <p class="eyebrow"><b>02</b> What I do</p>
-    <h2>One person, <span class="grad-text">the whole product</span></h2>
+    <h2>I can take it <span class="grad-text">from idea to launch</span></h2>
   </div>
   <div class="cards">
     {services.map((s, i) => (
@@ -29,9 +29,9 @@ const services = [
   <div class="split">
     <div class="reveal sticky">
       <p class="eyebrow"><b>03</b> Journey</p>
-      <h2>From school projects to <span class="grad-text">research labs</span></h2>
-      <p class="lead">I started by designing posters for school clubs, then ended up building the systems those clubs run on, and later helping teach neural networks to see and sense.</p>
-      <a class="btn ghost" href="/about/">Read the full story →</a>
+      <h2>From school posters to <span class="grad-text">research labs</span></h2>
+      <p class="lead">It started with posters for school clubs. Then I built the website those clubs actually run on, and after that I ended up in an AI lab. Funny how that works.</p>
+      <a class="btn ghost" href="/about/">The longer story →</a>
     </div>
     <Timeline items={TIMELINE.slice(0, 4)} />
   </div>
@@ -40,7 +40,7 @@ const services = [
 <section class="sec container">
   <div class="reveal" style="margin-bottom:2.2rem">
     <p class="eyebrow"><b>04</b> Toolkit</p>
-    <h2>What I work <span class="grad-text">with</span></h2>
+    <h2>What's in my <span class="grad-text">toolbox</span></h2>
   </div>
   <Skills />
 </section>
