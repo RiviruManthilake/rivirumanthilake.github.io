@@ -4,5 +4,6 @@ export default defineConfig({
   site: 'https://rivirumanthilake.github.io',
   redirects: { '/contact': '/about/#connect' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  vite: { build: { cssMinify: false } }, // keeps backdrop-filter alive in production
+  build: { inlineStylesheets: 'always' },   // CSS is inlined, so the page can paint straight away
+  vite: { build: { cssMinify: false } },    // keeps backdrop-filter alive in production
 });

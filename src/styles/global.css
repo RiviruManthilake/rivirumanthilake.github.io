@@ -157,3 +157,16 @@ dialog.sheet.closing::backdrop { animation: fade-out .26s ease both; }
 }
 .skip a:focus-visible { transform: none; opacity: 1; outline: 2px solid #fff; outline-offset: 3px; }
 main:focus, footer:focus { outline: none; }
+
+/* ===== section labels: a short gradient line instead of numbers ===== */
+.eyebrow { display: inline-flex; align-items: center; gap: .75rem; }
+.eyebrow::before { content: ""; width: 30px; height: 2px; border-radius: 2px; background: var(--grad); transform-origin: left; transition: transform .9s var(--ease) .25s; }
+.reveal .eyebrow::before { transform: scaleX(0); }
+.reveal.in .eyebrow::before { transform: none; }
+#brief-step::before { display: none; }
+
+/* lighter effects on phones */
+@media (max-width: 760px) {
+  .badge, .marquee { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .orb { filter: blur(60px) !important; }
+}

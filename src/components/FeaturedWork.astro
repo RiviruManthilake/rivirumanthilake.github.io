@@ -1,0 +1,30 @@
+---
+import WorkCard from './WorkCard.astro';
+import { getCollection } from 'astro:content';
+import { toWork } from '../lib/work';
+
+// 8 works are loaded: 6 show normally, 8 when four columns fit (see the CSS below)
+const featured = (await getCollection('work', ({ data }) => data.featured))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 8);
+---
+<section class="section container">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Selected work</p>
+      <h2>Featured <span class="grad-text">projects</span></h2>
+    </div>
+    <a class="btn ghost" href="/work/">All work →</a>
+  </div>
+  <div class="grid">
+    {featured.map((w) => <WorkCard work={toWork(w)} />)}
+  </div>
+</section>
+
+<style>
+  .head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 3rem; }
+  h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin-top: 0.6rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.4rem; }
+  .grid > :global(*:nth-child(n+7)) { display: none; }
+  @media (min-width: 1240px) { .grid > :global(*:nth-child(n+7)) { display: block; } }
+</style>
