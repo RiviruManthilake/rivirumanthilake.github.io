@@ -1,78 +1,195 @@
 ---
-import Logo from './Logo.astro';
-import Icon from './Icon.astro';
-import { SITE, SECTIONS } from '../config';
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import { SITE, SECTIONS } from "../config";
 const year = new Date().getFullYear();
-const { ctaLead = 'Got something', ctaAccent = 'in mind?', ctaText = "Answer a few quick questions and I'll get back to you with ideas." } = Astro.props;
+const {
+  ctaLead = "Got something",
+  ctaAccent = "in mind?",
+  ctaText = "Answer a few quick questions and I'll get back to you with ideas.",
+} = Astro.props;
 const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/work/', label: 'Work' },
-  { href: '/about/', label: 'About' },
-  ...(SECTIONS.recognition ? [{ href: '/recognition/', label: 'Recognition' }] : []),
-  { href: '/about/#connect', label: 'Contact' },
+  { href: "/", label: "Home" },
+  { href: "/work/", label: "Work" },
+  { href: "/about/", label: "About" },
+  ...(SECTIONS.recognition
+    ? [{ href: "/recognition/", label: "Recognition" }]
+    : []),
+  { href: "/about/#connect", label: "Contact" },
 ];
-const what = ['Web apps and websites', 'APIs and backend', 'AI and automation', 'Graphic design', 'Video and motion'];
+const what = [
+  "Web apps and websites",
+  "APIs and backend",
+  "AI and automation",
+  "Graphic design",
+  "Video and motion",
+];
 ---
+
 <footer class="footer" id="footer" tabindex="-1">
   <div class="container">
     <div class="banner cta reveal">
       <div>
-        <h2>{ctaLead} <span class="grad-text">{ctaAccent}</span></h2>
+        <h2>
+          {ctaLead} <span class="grad-text">{ctaAccent}</span>
+        </h2>
         <p>{ctaText}</p>
       </div>
-      <a class="btn primary" href="#brief" data-brief>Start a project →</a>
+      <a class="btn primary" href="#brief" data-brief>
+        Start a project →
+      </a>
     </div>
 
     <div class="cols">
       <div class="brand">
-        <a href="/" class="logo" aria-label="Home"><Logo /></a>
-        <p>Full-stack developer and creative from Sri Lanka. Websites, APIs, AI, design and video, all from one desk.</p>
+        <a href="/" class="logo" aria-label="Home">
+          <Logo />
+        </a>
+        <p>
+          Full-stack developer and creative from Sri Lanka. Websites, APIs, AI,
+          design and video, all from one desk.
+        </p>
       </div>
       <nav aria-label="Footer navigation">
         <h3>Navigate</h3>
-        <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+        <ul>
+          {nav.map((n) => (
+            <li>
+              <a href={n.href}>{n.label}</a>
+            </li>
+          ))}
+        </ul>
       </nav>
       <div>
         <h3>What I do</h3>
-        <ul>{what.map((w) => <li>{w}</li>)}</ul>
+        <ul>
+          {what.map((w) => (
+            <li>{w}</li>
+          ))}
+        </ul>
       </div>
       <div>
         <h3>Connect</h3>
         <ul class="social">
           {SITE.socials.map((s) => (
-            <li><a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"><Icon name={s.icon} size={18} /> {s.label}</a></li>
+            <li>
+              <a
+                href={s.href}
+                target={s.href.startsWith("http") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+              >
+                <Icon name={s.icon} size={18} /> {s.label}
+              </a>
+            </li>
           ))}
         </ul>
       </div>
     </div>
 
     <div class="bottom">
-      <p>© {year} {SITE.name}. All rights reserved.</p>
-      <button type="button" data-top>Back to top <Icon name="up" size={16} /></button>
+      <p>
+        © {year} {SITE.name}. All rights reserved.
+      </p>
+      <button type="button" data-top>
+        Back to top <Icon name="up" size={16} />
+      </button>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer { margin-top: 5rem; padding: 4.5rem 0 2rem; border-top: 1px solid var(--line); background: linear-gradient(180deg, transparent, rgba(255, 61, 46, .05)); }
-  .cta { margin-bottom: 3.5rem; }
-  .cols { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr; gap: 2.5rem; }
-  .brand p { color: var(--muted); max-width: 34ch; margin-top: 1rem; }
-  h3 { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.1rem; font-family: var(--font-body); font-weight: 500; }
-  ul { list-style: none; display: grid; gap: .75rem; }
-  li { color: var(--text); opacity: .9; }
-  a { transition: color .3s; }
-  li a:hover { color: var(--orange); }
-  .social a { display: inline-flex; align-items: center; gap: .65rem; }
-  .bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 3.5rem; padding-top: 1.6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
-  .bottom button { display: inline-flex; align-items: center; gap: .4rem; font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; transition: color .3s; }
-  .bottom button:hover { color: var(--orange); }
-  @media (max-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } .brand { grid-column: 1 / -1; } }
-  @media (max-width: 520px) { .cols { grid-template-columns: 1fr; } }
+  .footer {
+    margin-top: 5rem;
+    padding: 4.5rem 0 2rem;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, transparent, rgba(255, 61, 46, 0.05));
+  }
+  .cta {
+    margin-bottom: 3.5rem;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr;
+    gap: 2.5rem;
+  }
+  .brand p {
+    color: var(--muted);
+    max-width: 34ch;
+    margin-top: 1rem;
+  }
+  h3 {
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.1rem;
+    font-family: var(--font-body);
+    font-weight: 500;
+  }
+  ul {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+  li {
+    color: var(--text);
+    opacity: 0.9;
+  }
+  a {
+    transition: color 0.3s;
+  }
+  li a:hover {
+    color: var(--orange);
+  }
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .bottom button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .bottom button:hover {
+    color: var(--orange);
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 
 <script>
-  document.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('[data-top]')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("[data-top]"))
+      window.scrollTo({ top: 0, behavior: "smooth" });
   });
 </script>
