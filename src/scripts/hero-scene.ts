@@ -29,7 +29,7 @@ import type * as THREETypes from "three";
 
     try {
       const tier = perfTier(); const Q = TIERS[tier];
-      console.info('[hero 3D] quality tier:', tier, '(' + (navigator.hardwareConcurrency || '?') + ' cores, ' + ((navigator as any).deviceMemory ?? '?') + ' GB)');
+      if (import.meta.env.DEV) console.info('[hero 3D] quality tier:', tier, '(' + (navigator.hardwareConcurrency || '?') + ' cores, ' + ((navigator as any).deviceMemory ?? '?') + ' GB)');
       if (!Q) { host.classList.add('static'); return; }
 
       try {
