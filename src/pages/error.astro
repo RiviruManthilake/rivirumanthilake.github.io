@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ErrorPage from '../components/ErrorPage.astro';
+import NetworkBg from '../components/NetworkBg.astro';
+import { ERRORS } from '../lib/errors';
+
+// every version is in the page; the script shows the one that matches ?code=
+const variants = Object.entries(ERRORS).filter(([key]) => key !== '404');
+---
+<Layout title="Something went wrong | Riviru Manthilake" description="Something went wrong." noindex
+  ctaLead="Something not" ctaAccent="working?" ctaText="Let me know what happened and I'll fix it.">
+  <div class="wrap" data-error-wrap>
+    <NetworkBg />
+    {variants.map(([key, info]) => (
+      <div data-variant={key} data-title={info.title} hidden><ErrorPage {...info} /></div>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .wrap { position: relative; isolation: isolate; }
+</style>
+
+<script>
+  function pick() {
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-variant]'));
+    if (!items.length) return;
+    const keys = items.map((i) => i.dataset.variant!);
+    const q = (new URLSearchParams(location.search).get('code') || '').toLowerCase();
+    const key = keys.includes(q) ? q : !navigator.onLine ? 'offline' : 'generic';
+    items.forEach((i) => { i.hidden = i.dataset.variant !== key; });
+    const on = items.find((i) => i.dataset.variant === key);
+    if (on?.dataset.title) document.title = on.dataset.title + ' | Riviru Manthilake';
+  }
+  document.addEventListener('astro:page-load', pick);
+  pick();
+</script>

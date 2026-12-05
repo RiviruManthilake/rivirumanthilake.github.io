@@ -1,0 +1,36 @@
+---
+---
+<div class="toast" id="net-toast" transition:persist role="status" aria-live="polite">
+  <span class="dot"></span><span id="net-msg"></span>
+</div>
+
+<style>
+  .toast {
+    position: fixed; left: 50%; bottom: 1.2rem; z-index: 250; display: flex; align-items: center; gap: .7rem;
+    padding: .75rem 1.2rem; border-radius: 999px; font-size: .92rem; color: var(--text); white-space: nowrap;
+    background: rgba(18, 18, 20, .8); border: 1px solid var(--line);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, .7);
+    transform: translate(-50%, 160%); opacity: 0; pointer-events: none;
+    transition: transform .7s var(--ease), opacity .4s var(--ease);
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grad); animation: pulse 1.6s infinite; }
+  .toast.ok .dot { background: var(--text); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 100, 40, .7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(255, 100, 40, 0); } }
+  @media (max-width: 480px) { .toast { white-space: normal; width: calc(100% - 2rem); justify-content: center; text-align: center; } }
+</style>
+
+<script>
+  let hideTimer: number | undefined;
+  function show(text: string, ok: boolean, autoHide = 0) {
+    const el = document.getElementById('net-toast'), msg = document.getElementById('net-msg');
+    if (!el || !msg) return;
+    clearTimeout(hideTimer);
+    msg.textContent = text; el.classList.toggle('ok', ok); el.classList.add('show');
+    if (autoHide) hideTimer = window.setTimeout(() => el.classList.remove('show'), autoHide);
+  }
+  window.addEventListener('offline', () => show("You're offline. Some things won't load.", false));
+  window.addEventListener('online', () => show('Back online', true, 2600));
+  if (!navigator.onLine) show("You're offline. Some things won't load.", false);
+</script>
