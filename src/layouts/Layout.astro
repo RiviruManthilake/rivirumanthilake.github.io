@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Brief from "../components/Brief.astro";
+import Loader from "../components/Loader.astro";
 import WorkViewer from "../components/WorkViewer.astro";
 import { ClientRouter } from "astro:transitions";
 import { SITE } from "../config";
@@ -139,6 +140,10 @@ const schema = {
     <ClientRouter />
   </head>
   <body>
+    <nav class="skip" aria-label="Skip links">
+      <a href="#main">Skip to content</a>
+      <a href="#footer">Skip to footer</a>
+    </nav>
     <Header />
     <main>
       <slot />
@@ -146,6 +151,7 @@ const schema = {
     <Footer ctaLead={ctaLead} ctaAccent={ctaAccent} ctaText={ctaText} />
     <Brief />
     <WorkViewer />
+    <Loader />
   </body>
 </html>
 

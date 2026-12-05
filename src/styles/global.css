@@ -147,3 +147,13 @@ dialog.sheet.closing::backdrop { animation: fade-out .26s ease both; }
     radial-gradient(70% 120% at 100% 100%, rgba(255, 138, 31, .12), transparent 60%),
     var(--surface);
 }
+
+/* ===== skip links: appear when a keyboard user presses Tab ===== */
+.skip { position: fixed; top: .8rem; left: .8rem; z-index: 400; display: flex; gap: .5rem; pointer-events: none; }
+.skip a {
+  pointer-events: auto; padding: .7rem 1.2rem; border-radius: 999px; font-weight: 600; font-size: .92rem;
+  color: #140a05; background: var(--grad); box-shadow: 0 12px 40px -10px rgba(255, 90, 40, .7);
+  transform: translateY(-220%); opacity: 0; transition: transform .5s var(--ease), opacity .3s;
+}
+.skip a:focus-visible { transform: none; opacity: 1; outline: 2px solid #fff; outline-offset: 3px; }
+main:focus, footer:focus { outline: none; }

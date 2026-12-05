@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import WorkCard from "../components/WorkCard.astro";
+import NetworkBg from "../components/NetworkBg.astro";
 import { getCollection } from "astro:content";
 import { toWork } from "../lib/work";
 
@@ -25,6 +26,9 @@ const filters = [
   ctaText="Tell me about your project and let's shape it together."
 >
   <section class="page container" data-work-page data-size={PAGE_SIZE}>
+    <div class="netwrap">
+      <NetworkBg />
+    </div>
     <p class="eyebrow enter">
       <b>01</b> Portfolio
     </p>
@@ -105,6 +109,17 @@ const filters = [
   }
   .pager :global(.chip:disabled) {
     opacity: 0.35;
+    pointer-events: none;
+  }
+  .page {
+    position: relative;
+    isolation: isolate;
+  }
+  .netwrap {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 560px;
+    z-index: -1;
     pointer-events: none;
   }
 </style>

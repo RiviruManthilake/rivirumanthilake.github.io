@@ -7,7 +7,7 @@ import { getCollection } from "astro:content";
 
 const featured = (await getCollection("work", ({ data }) => data.featured))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 6);
+  .slice(0, 8);
 
 const skills = [
   "Frontend",
@@ -475,10 +475,13 @@ const skills = [
   }
 
   /* profile photo: a normal image, so the browser renders it sharp */
-  .avatar { position: absolute; left: 0; top: 0; z-index: 2; width: clamp(130px, 12vw, 210px); aspect-ratio: 1; border-radius: 50%; padding: 5px; background: var(--grad); opacity: 0; pointer-events: none; box-shadow: 0 25px 80px -15px rgba(255, 90, 40, .55); transition: opacity 1s var(--ease); will-change: transform; }
+  .avatar { position: absolute; left: 0; top: 0; z-index: 2; width: clamp(130px, 11vw, 420px); aspect-ratio: 1; border-radius: 50%; padding: 5px; background: var(--grad); opacity: 0; pointer-events: none; box-shadow: 0 25px 80px -15px rgba(255, 90, 40, .55); transition: opacity 1s var(--ease); will-change: transform; }
   .avatar.ready { opacity: 1; }
   .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 4px solid var(--bg); }
   @media (max-width: 900px) { .avatar { display: none; } }
+  /* featured grid: 6 cards normally, 8 when there is room for four columns (change 1240px to move the switch) */
+  .grid > :global(*:nth-child(n+7)) { display: none; }
+  @media (min-width: 1240px) { .grid > :global(*:nth-child(n+7)) { display: block; } }
 </style>
 
 <script>
@@ -1527,7 +1530,7 @@ const skills = [
       // ---------- profile photo (a real HTML image, so it stays perfectly sharp) ----------
       const AVATAR = {
         x: -0.6, y: TOP + 3.9, z: -1.75,   // 3D anchor above the monitor (bigger y = higher)
-        wiggle: 0.12,                      // float up and down
+        wiggle: 0.2,                      // float up and down
         minTop: 96,                        // px: never closer than this to the top edge (keeps it clear of the navbar)
       };
       const avatarEl = document.getElementById('avatar');
@@ -1535,12 +1538,12 @@ const skills = [
       function placeAvatar(t: number) {
         if (!avatarEl) return;
         camera.updateMatrixWorld(); bob.updateWorldMatrix(true, false);
-        _av.set(AVATAR.x, AVATAR.y + Math.sin(t * 1.3) * AVATAR.wiggle, AVATAR.z);
+        _av.set(AVATAR.x, AVATAR.y + (Math.sin(t * 1.3) + Math.sin(t * 0.55 + 1.2) * 0.5) * AVATAR.wiggle * 0.8, AVATAR.z);
         bob.localToWorld(_av); _av.project(camera);
         const size = avatarEl.offsetWidth;
         const x = (_av.x * 0.5 + 0.5) * host!.clientWidth;
         const y = Math.max((-_av.y * 0.5 + 0.5) * host!.clientHeight, AVATAR.minTop + size / 2);
-        avatarEl.style.transform = 'translate(' + (x - size / 2) + 'px,' + (y - size / 2) + 'px)';
+        avatarEl.style.transform = 'translate3d(' + (x - size / 2).toFixed(2) + 'px,' + (y - size / 2).toFixed(2) + 'px,0)';
         avatarEl.classList.add('ready');
       }
 
@@ -1739,6 +1742,24 @@ const skills = [
         net.position.x = cx * 0.4;
         netMat.opacity = 0.22 + 0.1 * Math.sin(t * 0.8);
       }
+      // adaptive quality: if the machine can't hold ~45 fps, turn shadows off first, then lower the resolution
+      let fpsLast = 0, fpsAcc = 0, fpsN = 0, fpsStage = 0;
+      function watchFps() {
+        const now = performance.now();
+        if (fpsLast) {
+          const d = now - fpsLast;
+          if (d < 200) { fpsAcc += d; fpsN++; }
+          if (fpsAcc > 2000) {
+            const fps = fpsN / (fpsAcc / 1000); fpsAcc = 0; fpsN = 0;
+            if (fps < 45 && fpsStage < 2) {
+              fpsStage++;
+              if (fpsStage === 1) { key.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+              else { renderer.setPixelRatio(1); resize(); }
+            }
+          }
+        }
+        fpsLast = now;
+      }
       function frame() {
         if (!host?.isConnected) {
           renderer.dispose();
@@ -1749,6 +1770,7 @@ const skills = [
         if (!running) return;
         update(clock.getElapsedTime());
         renderer.render(scene, camera);
+        watchFps();
       }
 
       if (reduce) {

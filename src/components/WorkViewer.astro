@@ -34,8 +34,10 @@ import Icon from './Icon.astro';
   .arrow:hover { border-color: var(--orange); scale: 1.08; }
   .prev { left: 1rem; } .next { right: 1rem; }
   .dots { position: absolute; left: 0; right: 0; bottom: 1rem; display: flex; justify-content: center; gap: .5rem; }
-  .dots :global(button) { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; cursor: pointer; background: rgba(255, 255, 255, .3); transition: width .5s var(--ease), background .3s; }
-  .dots :global(button.on) { width: 26px; background: var(--grad); }
+  .dots :global(button) { position: relative; overflow: hidden; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; cursor: pointer; background: rgba(255, 255, 255, .3); transition: width .6s var(--ease); }
+  .dots :global(button)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--grad); opacity: 0; transition: opacity .45s var(--ease); }
+  .dots :global(button.on) { width: 26px; }
+  .dots :global(button.on)::after { opacity: 1; }
 
   .info { padding: 2.2rem 2rem; overflow: auto; max-height: min(80dvh, 780px); display: flex; flex-direction: column; gap: 1.2rem; }
   .type { font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--orange); }
@@ -90,12 +92,15 @@ import Icon from './Icon.astro';
     }
     const multi = media.length > 1;
     $('v-prev').hidden = $('v-next').hidden = !multi;
-    const dots = $('v-dots'); dots.innerHTML = ''; dots.hidden = !multi;
-    media.forEach((_, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Image ' + (i + 1));
-      if (i === idx) b.className = 'on';
-      b.addEventListener('click', () => show(i)); dots.appendChild(b);
-    });
+    const dots = $('v-dots'); dots.hidden = !multi;
+    if (dots.children.length !== media.length) {
+      dots.innerHTML = '';
+      media.forEach((_, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Image ' + (i + 1));
+        b.addEventListener('click', () => show(i)); dots.appendChild(b);
+      });
+    }
+    Array.from(dots.children).forEach((b, i) => b.classList.toggle('on', i === idx));
     [1, -1].forEach((d) => { const nx = media[(idx + d + media.length) % media.length]; if (nx.kind === 'img') new Image().src = nx.src; });
   }
 
@@ -119,6 +124,7 @@ import Icon from './Icon.astro';
     };
     if (w.liveUrl) link(w.liveUrl, 'Visit website', true);
     if (w.videoUrl && !embed) link(w.videoUrl, 'Watch video', true);
+    $('v-dots').innerHTML = '';
     show(0);
     openDialog(dlg);
   }
