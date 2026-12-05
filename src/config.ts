@@ -9,18 +9,18 @@ export const SITE = {
   formEndpoint: "https://formspree.io/f/xaejwrzd", // TODO: your Formspree form (see notes)
   socials: [
     // TODO: real links. Delete the ones you don't use
-    {
-      label: "Email",
-      value: "your-email@example.com",
-      href: "mailto:your-email@example.com",
-      icon: "mail",
-    },
-    {
-      label: "WhatsApp",
-      value: "+94 00 000 0000",
-      href: "https://wa.me/94000000000",
-      icon: "whatsapp",
-    },
+    // {
+    //   label: "Email",
+    //   value: "your-email@example.com",
+    //   href: "mailto:your-email@example.com",
+    //   icon: "mail",
+    // },
+    // {
+    //   label: "WhatsApp",
+    //   value: "+94 00 000 0000",
+    //   href: "https://wa.me/94000000000",
+    //   icon: "whatsapp",
+    // },
     {
       label: "GitHub",
       value: "RiviruManthilake",
@@ -30,21 +30,21 @@ export const SITE = {
     {
       label: "LinkedIn",
       value: "Riviru Manthilake",
-      href: "https://linkedin.com/in/your-profile",
+      href: "https://www.linkedin.com/in/riviru-manthilake/",
       icon: "linkedin",
     },
-    {
-      label: "Instagram",
-      value: "@yourhandle",
-      href: "https://instagram.com/yourhandle",
-      icon: "instagram",
-    },
-    {
-      label: "Behance",
-      value: "your portfolio",
-      href: "https://behance.net/yourprofile",
-      icon: "behance",
-    },
+    // {
+    //   label: "Instagram",
+    //   value: "@yourhandle",
+    //   href: "https://instagram.com/yourhandle",
+    //   icon: "instagram",
+    // },
+    // {
+    //   label: "Behance",
+    //   value: "your portfolio",
+    //   href: "https://behance.net/yourprofile",
+    //   icon: "behance",
+    // },
   ],
 };
 
