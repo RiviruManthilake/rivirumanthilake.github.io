@@ -747,9 +747,7 @@ import type * as THREETypes from "three";
           [-1.0, -1.1],
         ],
         [
-          [1.4, 0.2],
-          [2.0, -0.6],
-          [2.4, -1.2],
+          [1.4, 0.2], [1.95, -0.55], [2.2, -1.02],
         ],
       ].map((pts) => {
         const curve = new THREE.CatmullRomCurve3(
@@ -1289,7 +1287,7 @@ import type * as THREETypes from "three";
           f.s.position.y = f.y + Math.sin(t * 1.1 + f.ph) * 0.1;
         });
         packets.forEach((p) => {
-          p.s.position.copy(p.curve.getPoint((t * 0.15 + p.off) % 1));
+          const u = (t * 0.15 + p.off) % 1; p.s.position.copy(p.curve.getPoint(u)); p.s.material.opacity = Math.sin(Math.PI * u);
         });
         leds.forEach((l) => {
           l.m.opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * l.sp + l.ph));
