@@ -1,17 +1,27 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ErrorPage from '../components/ErrorPage.astro';
-import NetworkBg from '../components/NetworkBg.astro';
-import { ERRORS } from '../lib/errors';
+import Layout from "../layouts/Layout.astro";
+import ErrorPage from "../components/ErrorPage.astro";
+import NetworkBg from "../components/NetworkBg.astro";
+import { ERRORS } from "../lib/errors";
 ---
-<Layout title="Page not found | Riviru Manthilake" description="This page doesn't exist, but the rest of the site does." noindex
-  ctaLead="Still looking for" ctaAccent="something?" ctaText="Tell me what you need and I'll point you in the right direction.">
+
+<Layout
+  title="Page not found • Riviru Manthilake"
+  description="This page doesn't exist, but the rest of the site does."
+  noindex
+  ctaLead="Still looking for"
+  ctaAccent="something?"
+  ctaText="Tell me what you need and I'll point you in the right direction."
+>
   <div class="wrap">
     <NetworkBg />
-    <ErrorPage {...ERRORS['404']} showPath />
+    <ErrorPage {...ERRORS["404"]} showPath />
   </div>
 </Layout>
 
 <style>
-  .wrap { position: relative; isolation: isolate; }
+  .wrap {
+    position: relative;
+    isolation: isolate;
+  }
 </style>

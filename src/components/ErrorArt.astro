@@ -1,105 +1,164 @@
 ---
-const { kind = 'generic' } = Astro.props;
+const { kind = 'generic', uid = 'x' } = Astro.props;
+const id = (n: string) => `ea-${String(uid).toLowerCase()}-${n}`;   // unique per page, so hidden variants can't clash
+const u = (n: string) => `url(#${id(n)})`;
+const rows = [0, 1, 2];
+const teeth = [0, 45, 90, 135, 180, 225, 270, 315];
 ---
 <div class="art" aria-hidden="true">
-  {kind === 'wire' && (
-    <svg viewBox="0 0 320 160">
-      <g class="plug">
-        <path class="ln red" d="M6 80 H84" />
-        <rect class="body" x="84" y="58" width="46" height="44" rx="10" />
-        <path class="ln red thin" d="M130 69 H152 M130 91 H152" />
+  <svg viewBox="0 0 360 220">
+    <defs>
+      <linearGradient id={id('g')} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff3d2e" /><stop offset="1" stop-color="#ff8a1f" />
+      </linearGradient>
+      <linearGradient id={id('gh')} gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="352" y2="0">
+        <stop offset="0" stop-color="#ff3d2e" /><stop offset="1" stop-color="#ff8a1f" />
+      </linearGradient>
+      <linearGradient id={id('panel')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2a2a32" /><stop offset="1" stop-color="#121216" />
+      </linearGradient>
+      <linearGradient id={id('edge')} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.3" /><stop offset="1" stop-color="#ffffff" stop-opacity="0.05" />
+      </linearGradient>
+      <radialGradient id={id('glow')} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ff6a2a" stop-opacity="0.55" /><stop offset="1" stop-color="#ff6a2a" stop-opacity="0" />
+      </radialGradient>
+      <filter id={id('blur')} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" /></filter>
+    </defs>
+
+    <ellipse cx="180" cy="202" rx="130" ry="12" fill={u('glow')} />
+    <circle class="blink slow" cx="40" cy="52" r="2.4" fill="#ffb066" opacity="0.7" />
+    <circle class="blink slow d2" cx="322" cy="40" r="3" fill="#ff8a1f" opacity="0.7" />
+    <circle class="blink slow d3" cx="52" cy="170" r="2.6" fill="#ff8a1f" opacity="0.6" />
+    <circle class="blink slow" cx="318" cy="176" r="2.2" fill="#ffb066" opacity="0.7" />
+
+    {kind === 'wire' && (
+      <g>
+        <g class="plug">
+          <path d="M8 110 H100" stroke={u('gh')} stroke-width="8" stroke-linecap="round" fill="none" />
+          <rect x="100" y="80" width="66" height="60" rx="15" fill={u('panel')} stroke={u('edge')} stroke-width="1.5" />
+          <path d="M114 91 H152" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round" />
+          <circle cx="118" cy="110" r="4" fill={u('g')} />
+          <rect x="166" y="92" width="22" height="9" rx="4.5" fill={u('g')} />
+          <rect x="166" y="119" width="22" height="9" rx="4.5" fill={u('g')} />
+        </g>
+        <rect x="218" y="74" width="76" height="72" rx="18" fill={u('panel')} stroke={u('edge')} stroke-width="1.5" />
+        <path d="M232 85 H280" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round" />
+        <circle cx="246" cy="97" r="7" fill="#08080a" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5" />
+        <circle cx="246" cy="123" r="7" fill="#08080a" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5" />
+        <path d="M294 110 H352" stroke={u('gh')} stroke-width="8" stroke-linecap="round" fill="none" />
+        <g class="spark">
+          <circle cx="203" cy="108" r="16" fill="#ff6a2a" opacity="0.5" filter={`url(#${id('blur')})`} />
+          <path d="M196 94 L205 106 L198 112 L208 126" stroke="#ffd0a0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <g class="spark b">
+          <path d="M201 82 L207 91 L202 94 L208 103" stroke="#ffb066" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
       </g>
-      <rect class="body" x="190" y="56" width="50" height="48" rx="10" />
-      <circle class="hole" cx="207" cy="72" r="4.5" />
-      <circle class="hole" cx="207" cy="88" r="4.5" />
-      <path class="ln org" d="M240 80 H314" />
-      <path class="ln org thin spark" d="M158 54 l8 -14 l5 12 l9 -16" />
-      <path class="ln red thin spark b" d="M160 108 l7 12 l5 -10 l8 14" />
-      <circle class="fo" cx="6" cy="80" r="5" />
-      <circle class="fo" cx="314" cy="80" r="5" />
-    </svg>
-  )}
-  {kind === 'lock' && (
-    <svg viewBox="0 0 320 160">
-      <circle class="ring" cx="160" cy="84" r="68" />
-      <g class="lockg">
-        <path class="ln org" d="M130 74 V54 a30 30 0 0 1 60 0 V62" />
-        <rect class="body" x="118" y="74" width="84" height="62" rx="14" />
-        <circle class="fr" cx="160" cy="97" r="8" />
-        <path class="ln red thin" d="M160 103 V120" />
+    )}
+
+    {kind === 'lock' && (
+      <g>
+        <circle class="orbit" cx="180" cy="108" r="88" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5" stroke-dasharray="2 9" />
+        <circle cx="180" cy="112" r="70" fill={u('glow')} opacity="0.75" />
+        <g class="lockg">
+          <path d="M142 100 V74 a38 38 0 0 1 76 0 V100" fill="none" stroke={u('g')} stroke-width="13" stroke-linecap="round" />
+          <rect x="120" y="98" width="120" height="92" rx="22" fill={u('panel')} stroke={u('edge')} stroke-width="1.5" />
+          <path d="M136 111 H224" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2" stroke-linecap="round" />
+          <circle cx="180" cy="138" r="13" fill="#08080a" />
+          <path d="M175 146 H185 L188 171 H172 Z" fill="#08080a" />
+          <circle cx="180" cy="138" r="13" fill="none" stroke={u('g')} stroke-width="2.5" />
+        </g>
       </g>
-    </svg>
-  )}
-  {kind === 'server' && (
-    <svg viewBox="0 0 320 160">
-      <rect class="body" x="80" y="22" width="140" height="34" rx="9" />
-      <rect class="body" x="80" y="63" width="140" height="34" rx="9" />
-      <rect class="body" x="80" y="104" width="140" height="34" rx="9" />
-      <path class="vent" d="M98 39 H150 M98 80 H150 M98 121 H150" />
-      <circle class="fo" cx="186" cy="39" r="5" />
-      <circle class="fo" cx="204" cy="39" r="5" />
-      <circle class="fo" cx="186" cy="80" r="5" />
-      <circle class="fo blink" cx="204" cy="80" r="5" />
-      <circle class="fr blink" cx="186" cy="121" r="5" />
-      <circle class="fr" cx="204" cy="121" r="5" />
-      <g class="warn">
-        <path d="M262 34 L286 74 H238 Z" fill="#ff3d2e" stroke="#ff3d2e" stroke-width="4" stroke-linejoin="round" />
-        <path d="M262 47 V60" stroke="#140a05" stroke-width="4" stroke-linecap="round" />
-        <circle cx="262" cy="68" r="2.6" fill="#140a05" />
+    )}
+
+    {(kind === 'server' || kind === 'maintenance') && (
+      <g>
+        {rows.map((i) => (
+          <g>
+            <rect x="48" y={30 + i * 52} width="188" height="42" rx="12" fill={u('panel')} stroke={u('edge')} stroke-width="1.5" />
+            <path d={`M62 ${41 + i * 52} H214`} stroke="#ffffff" stroke-opacity="0.1" stroke-width="2" stroke-linecap="round" />
+            <path d={`M64 ${58 + i * 52} H128`} stroke="#050507" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 8" />
+            <rect x="150" y={55 + i * 52} width="48" height="6" rx="3" fill={u('g')} />
+            <circle class={i === 1 ? 'blink' : ''} cx="214" cy={58 + i * 52} r="4.5" fill={i === 2 ? '#ff3d2e' : '#ff8a1f'} />
+          </g>
+        ))}
+        {kind === 'server' && (
+          <g>
+            <circle cx="296" cy="76" r="42" fill="#ff3d2e" opacity="0.3" filter={`url(#${id('blur')})`} />
+            <g class="warn">
+              <path d="M296 44 L326 98 H266 Z" fill={u('g')} stroke={u('g')} stroke-width="9" stroke-linejoin="round" />
+              <path d="M296 62 V80" stroke="#140a05" stroke-width="6" stroke-linecap="round" />
+              <circle cx="296" cy="90" r="3.6" fill="#140a05" />
+            </g>
+          </g>
+        )}
+        {kind === 'maintenance' && (
+          <g>
+            <circle cx="296" cy="78" r="44" fill="#ff6a2a" opacity="0.28" filter={`url(#${id('blur')})`} />
+            <g transform="translate(296 78)">
+              <g class="gear">
+                {teeth.map((a) => <rect x="-4.5" y="-29" width="9" height="12" rx="3" fill={u('g')} transform={`rotate(${a})`} />)}
+                <circle r="21" fill={u('g')} />
+                <circle r="8" fill="#121216" />
+              </g>
+            </g>
+          </g>
+        )}
       </g>
-    </svg>
-  )}
-  {kind === 'offline' && (
-    <svg viewBox="0 0 320 160">
-      <path class="ln org flick" d="M96 72 Q160 14 224 72" />
-      <path class="ln org flick d2" d="M118 94 Q160 58 202 94" />
-      <path class="ln org flick d3" d="M140 114 Q160 98 180 114" />
-      <circle class="fo" cx="160" cy="132" r="7" />
-      <path d="M92 28 L228 148" stroke="#09090b" stroke-width="13" stroke-linecap="round" />
-      <path class="ln red" d="M92 28 L228 148" stroke-width="6" />
-    </svg>
-  )}
-  {kind === 'generic' && (
-    <svg viewBox="0 0 320 160">
-      <circle class="ring" cx="160" cy="80" r="64" />
-      <path class="bolt" d="M174 20 L120 90 H156 L146 142 L202 68 H166 Z" />
-      <circle class="fr blink" cx="92" cy="44" r="4" />
-      <circle class="fo blink d2" cx="232" cy="118" r="5" />
-    </svg>
-  )}
+    )}
+
+    {kind === 'offline' && (
+      <g>
+        <circle cx="180" cy="108" r="94" fill={u('glow')} opacity="0.55" />
+        <circle cx="180" cy="108" r="78" fill={u('panel')} stroke={u('edge')} stroke-width="1.5" />
+        <g fill="none" stroke={u('g')} stroke-linecap="round">
+          <path class="flick" d="M122 98 Q180 52 238 98" stroke-width="9" />
+          <path class="flick d2" d="M144 120 Q180 90 216 120" stroke-width="9" />
+          <path class="flick d3" d="M164 140 Q180 128 196 140" stroke-width="9" />
+        </g>
+        <circle cx="180" cy="158" r="7" fill={u('g')} />
+        <path d="M120 52 L240 168" stroke="#16161b" stroke-width="18" stroke-linecap="round" />
+        <path d="M120 52 L240 168" stroke="#ff3d2e" stroke-width="7" stroke-linecap="round" />
+      </g>
+    )}
+
+    {kind === 'generic' && (
+      <g>
+        <circle class="orbit" cx="180" cy="108" r="92" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5" stroke-dasharray="2 9" />
+        <circle cx="180" cy="108" r="96" fill={u('glow')} opacity="0.5" />
+        <circle cx="180" cy="108" r="78" fill={u('panel')} stroke={u('edge')} stroke-width="1.5" />
+        <path d="M192 52 L146 116 H176 L166 166 L216 96 H184 Z" fill={u('g')} stroke={u('g')} stroke-width="5" stroke-linejoin="round" />
+      </g>
+    )}
+  </svg>
 </div>
 
 <style>
-  .art { width: min(320px, 78vw); margin: 0 auto 1.4rem; color: var(--orange); animation: art-in .9s var(--ease) both; }
-  .art svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .ln { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-  .thin { stroke-width: 3; }
-  .red { stroke: var(--red); }
-  .org { stroke: var(--orange); }
-  .fr { fill: var(--red); }
-  .fo { fill: var(--orange); }
-  .body { fill: #121214; stroke: #3a3a43; stroke-width: 2.5; }
-  .hole { fill: #09090b; }
-  .vent { fill: none; stroke: #3a3a43; stroke-width: 4; stroke-linecap: round; }
-  .ring { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 2; stroke-dasharray: 3 9; transform-box: fill-box; transform-origin: center; animation: art-spin 40s linear infinite; }
-  .bolt { fill: var(--orange); stroke: var(--red); stroke-width: 3; stroke-linejoin: round; animation: art-flick 2.6s ease-in-out infinite; }
+  .art { width: min(380px, 82vw); margin: 0 auto .6rem; animation: art-in .9s var(--ease) both; }
+  .art svg { display: block; width: 100%; height: auto; overflow: visible; animation: art-float 7s ease-in-out infinite; }
 
-  .plug { animation: art-nudge 3.2s ease-in-out infinite; }
-  .spark { animation: art-spark 1.3s steps(1) infinite; }
-  .spark.b { animation-delay: .45s; }
-  .blink { animation: art-blink 1.1s steps(1) infinite; }
-  .flick { animation: art-flick 2.4s ease-in-out infinite; }
-  .d2 { animation-delay: .3s; } .d3 { animation-delay: .6s; }
-  .warn { transform-box: fill-box; transform-origin: center; animation: art-pulse 2s ease-in-out infinite; }
-  .lockg { transform-box: fill-box; transform-origin: center bottom; animation: art-wobble 4.5s ease-in-out infinite; }
+  .plug { animation: art-nudge 3.4s ease-in-out infinite; }
+  .spark { animation: art-spark 1.4s steps(1) infinite; }
+  .spark.b { animation-delay: .5s; }
+  .orbit { transform-box: fill-box; transform-origin: center; animation: art-spin 50s linear infinite; }
+  .lockg { transform-box: fill-box; transform-origin: center bottom; animation: art-wobble 5s ease-in-out infinite; }
+  .warn { transform-box: fill-box; transform-origin: center; animation: art-pulse 2.2s ease-in-out infinite; }
+  .gear { transform-origin: 0 0; animation: art-spin 14s linear infinite; }
+  .blink { animation: art-blink 1.2s steps(1) infinite; }
+  .blink.slow { animation: art-twinkle 3.2s ease-in-out infinite; }
+  .flick { animation: art-flick 2.6s ease-in-out infinite; }
+  .d2 { animation-delay: .35s; } .d3 { animation-delay: .7s; }
 
   @keyframes art-in { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes art-float { 50% { transform: translateY(-7px); } }
+  @keyframes art-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(11px); } }
+  @keyframes art-spark { 0%, 100% { opacity: 0; } 20%, 55% { opacity: 1; } 75% { opacity: 0; } }
   @keyframes art-spin { to { transform: rotate(360deg); } }
-  @keyframes art-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
-  @keyframes art-spark { 0%, 100% { opacity: 0; } 20%, 50% { opacity: 1; } 70% { opacity: 0; } }
-  @keyframes art-blink { 50% { opacity: .15; } }
-  @keyframes art-flick { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-  @keyframes art-pulse { 50% { transform: scale(1.1); } }
   @keyframes art-wobble { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-2.5deg); } 55% { transform: rotate(2.5deg); } }
-  @media (prefers-reduced-motion: reduce) { .art, .art * { animation: none !important; } }
+  @keyframes art-pulse { 50% { transform: scale(1.08); } }
+  @keyframes art-blink { 50% { opacity: .15; } }
+  @keyframes art-twinkle { 50% { opacity: .15; } }
+  @keyframes art-flick { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .art, .art svg, .art * { animation: none !important; } }
 </style>

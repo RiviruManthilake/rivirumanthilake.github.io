@@ -5,7 +5,7 @@ import type { ErrorInfo } from '../lib/errors';
 
 interface Props extends ErrorInfo { showPath?: boolean }
 const { code, label, title, text, retry = false, showPath = false } = Astro.props;
-const ART: Record<string, string> = { '404': 'wire', '403': 'lock', '500': 'server', '503': 'server', Offline: 'offline' };
+const ART: Record<string, string> = { '404': 'wire', '403': 'lock', '500': 'server', '503': 'maintenance', Offline: 'offline' };
 const art = ART[code] ?? 'generic';
 const quick = [
   { href: '/work/', label: 'Work' },
@@ -14,39 +14,49 @@ const quick = [
 ];
 ---
 <section class="err container">
-  <ErrorArt kind={art} />
+  <svg class="wire enter" viewBox="0 0 260 36" width="260" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="8" cy="18" r="5" fill="currentColor" stroke="none" />
+    <path d="M14 18H104" />
+    <path class="gap" d="M112 18H148" stroke-dasharray="1 8" />
+    <path d="M156 18H246" />
+    <circle cx="252" cy="18" r="5" fill="currentColor" stroke="none" />
+  </svg>
+
   <p class="eyebrow enter" style="--d:.06s">{label}</p>
-  <h1 class:list={['code', 'grad-text', 'enter', { word: code.length > 3 }]} style="--d:.12s">{code}</h1>
-  <h2 class="title enter" style="--d:.2s">{title}</h2>
-  <p class="text enter" style="--d:.26s">{text}</p>
+  <div class="enter" style="--d:.12s"><ErrorArt kind={art} uid={code} /></div>
+  <div class="enter" style="--d:.2s">
+    <h1 class:list={['code', 'grad-text', { word: code.length > 3 }]}>{code}</h1>
+  </div>
+  <h2 class="title enter" style="--d:.26s">{title}</h2>
+  <p class="text enter" style="--d:.3s">{text}</p>
 
   {showPath && (
     <>
-      <p class="path enter" style="--d:.3s" data-path-row hidden>You asked for <code data-path></code></p>
-      <p class="suggest enter" style="--d:.3s" data-suggest hidden>Did you mean <a data-suggest-link href="/"></a>?</p>
+      <p class="path enter" style="--d:.34s" data-path-row hidden>You asked for <code data-path></code></p>
+      <p class="suggest enter" style="--d:.34s" data-suggest hidden>Did you mean <a data-suggest-link href="/"></a>?</p>
     </>
   )}
 
-  <div class="actions enter" style="--d:.34s">
+  <div class="actions enter" style="--d:.38s">
     <a class="btn primary" href="/">Back to home</a>
     {retry
       ? <button class="btn ghost" type="button" data-retry>Try again</button>
       : <button class="btn ghost" type="button" data-back>Go back</button>}
   </div>
-  <div class="quick enter" style="--d:.4s">
+  <div class="quick enter" style="--d:.44s">
     {quick.map((q) => <a class="chip" href={q.href}>{q.label}</a>)}
   </div>
 </section>
 
 <style>
   .err { min-height: 100svh; display: grid; align-content: center; justify-items: center; text-align: center; padding: 8rem 0 4rem; }
-  .wire { color: var(--orange); margin-bottom: 1.6rem; }
+  .wire { color: var(--orange); margin-bottom: 1.4rem; }
   .gap { animation: gap 1.4s steps(2) infinite; }
   @keyframes gap { 50% { opacity: .15; } }
-  .code { font-size: clamp(6rem, 24vw, 17rem); line-height: .9; letter-spacing: -.05em; font-weight: 700; margin: .5rem 0 .2rem; animation: bob 6s ease-in-out infinite; }
-  .code.word { font-size: clamp(3.5rem, 14vw, 9rem); }
-  @keyframes bob { 50% { transform: translateY(-10px); } }
-  .title { font-size: clamp(1.6rem, 3.6vw, 2.6rem); margin: 1rem 0 .8rem; }
+  .code { font-size: clamp(4.5rem, 13vw, 8.5rem); line-height: .95; letter-spacing: -.05em; font-weight: 700; margin: .2rem 0 0; animation: bob 6s ease-in-out infinite; }
+  .code.word { font-size: clamp(2.8rem, 9vw, 5.5rem); }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  .title { font-size: clamp(1.6rem, 3.6vw, 2.6rem); margin: .8rem 0 .8rem; }
   .text { color: var(--muted); max-width: 46ch; }
   .path { margin-top: 1.4rem; color: var(--muted); font-size: .92rem; }
   .path code { font-family: ui-monospace, monospace; color: var(--text); padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .03); word-break: break-all; }
