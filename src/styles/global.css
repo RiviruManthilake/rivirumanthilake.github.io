@@ -180,3 +180,13 @@ html { overflow-x: clip; }
   .nav:not(.open)::before { transition: opacity .15s ease !important; }
   .backdrop:not(.show) { transition: opacity .22s ease, visibility 0s linear .22s !important; }
 }
+
+/* hover animations for the share and search icons (the X keeps its rotate) */
+[data-share] svg, .s-btn svg { transition: transform .55s var(--ease); }
+[data-share]:hover svg, [data-share]:focus-visible svg { transform: rotate(14deg) scale(1.12); }
+.s-btn:hover svg, .s-btn:focus-visible svg { transform: rotate(-14deg) scale(1.12); }
+.x.sh:hover, .x.sh:focus-visible { transform: scale(1.08) !important; border-color: var(--orange); }
+.s-btn:hover, .s-btn:focus-visible { color: var(--orange); }
+@media (prefers-reduced-motion: reduce) {
+  [data-share] svg, .s-btn svg { transition: none; transform: none !important; }
+}
