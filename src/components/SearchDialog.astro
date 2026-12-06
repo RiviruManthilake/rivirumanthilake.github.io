@@ -5,7 +5,7 @@
     <div class="field">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       <input id="s-input" type="search" name="q" placeholder="Search work, moments, testimonials…" autocomplete="off" spellcheck="false" aria-label="Search" />
-      <button type="button" class="esc" data-close aria-label="Close search">Esc</button>
+      <button type="button" class="x" data-close aria-label="Close search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="list" id="s-list" role="listbox"></div>
     <p class="hint"><span>↑ ↓ to move · Enter to open</span><span>Ctrl K or / to search anywhere</span></p>
@@ -31,6 +31,8 @@
   #search .none { padding: 2rem 1rem; text-align: center; color: var(--muted); display: grid; gap: 1rem; justify-items: center; }
   #search .hint { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
   @media (hover: none) { #search .hint { display: none; } }
+  #search .x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--text); background: transparent; border: 1px solid var(--line); transition: transform .5s var(--ease), border-color .3s; }
+  #search .x:hover { transform: rotate(90deg); border-color: var(--orange); }
 </style>
 
 <script>

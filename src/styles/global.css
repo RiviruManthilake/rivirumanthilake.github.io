@@ -173,3 +173,10 @@ main:focus, footer:focus { outline: none; }
 
 /* safety net: nothing may make the page wider than the screen */
 html { overflow-x: clip; }
+
+/* mobile menu: nothing may linger after it closes */
+@media (max-width: 760px) {
+  .nav:not(.open) { box-shadow: none !important; transition: transform .55s var(--ease), visibility 0s linear .55s, box-shadow .12s ease !important; }
+  .nav:not(.open)::before { transition: opacity .15s ease !important; }
+  .backdrop:not(.show) { transition: opacity .22s ease, visibility 0s linear .22s !important; }
+}

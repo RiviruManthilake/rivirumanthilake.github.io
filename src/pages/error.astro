@@ -53,7 +53,7 @@ const variants = Object.entries(ERRORS).filter(([key]) => key !== "404");
     });
     const on = items.find((i) => i.dataset.variant === key);
     if (on?.dataset.title)
-      document.title = on.dataset.title + " | Riviru Manthilake";
+      document.title = on.dataset.title + " • Riviru Manthilake";
   }
   document.addEventListener("astro:page-load", pick);
   pick();

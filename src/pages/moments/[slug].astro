@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import ItemDetail from '../../components/ItemDetail.astro';
+import RecognitionBody from '../../components/RecognitionBody.astro';
 import { allMoments } from '../../lib/content';
 import { toMoment } from '../../lib/work';
 
@@ -8,9 +8,10 @@ export async function getStaticPaths() {
   return (await allMoments()).map((e) => ({ params: { slug: e.id }, props: { item: toMoment(e) } }));
 }
 const { item } = Astro.props;
-const desc = (item.description || `${item.title}, a moment from Riviru Manthilake's journey.`);
+const desc = item.description || `${item.title}, a moment from Riviru Manthilake's journey.`;
 ---
-<Layout title={`${item.title} | Riviru Manthilake`} description={desc.length > 155 ? desc.slice(0, 152) + '…' : desc} image={`/og/moments/${item.slug}.jpg`}
+<Layout title={`${item.title} • Riviru Manthilake`} description={desc.length > 155 ? desc.slice(0, 152) + '…' : desc} image={`/og/moments/${item.slug}.jpg`}
   ctaLead="Want to work" ctaAccent="together?" ctaText="Got an idea? Tell me about it and let's make something good.">
-  <ItemDetail item={item} />
+  <RecognitionBody />
+  <script is:inline type="application/json" id="item-data" set:html={JSON.stringify(item).replace(/</g, '\\u003c')}></script>
 </Layout>

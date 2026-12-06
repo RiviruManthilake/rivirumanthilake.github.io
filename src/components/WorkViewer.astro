@@ -3,28 +3,33 @@ import Icon from './Icon.astro';
 ---
 <dialog id="viewer" class="sheet" transition:persist aria-label="Work details">
   <div class="shell">
+    <button type="button" class="x sh" id="v-share" aria-label="Share"><Icon name="share" /></button>
     <button type="button" class="x" data-close aria-label="Close"><Icon name="close" /></button>
-    <div class="stage">
-      <div class="media" id="v-media"></div>
-      <button type="button" class="arrow prev" id="v-prev" aria-label="Previous"><Icon name="left" size={22} /></button>
-      <button type="button" class="arrow next" id="v-next" aria-label="Next"><Icon name="right" size={22} /></button>
-      <div class="dots" id="v-dots"></div>
+    <div class="scroll">
+      <div class="stage">
+        <div class="media" id="v-media"></div>
+        <button type="button" class="arrow prev" id="v-prev" aria-label="Previous"><Icon name="left" size={22} /></button>
+        <button type="button" class="arrow next" id="v-next" aria-label="Next"><Icon name="right" size={22} /></button>
+        <div class="dots" id="v-dots"></div>
+      </div>
+      <aside class="info">
+        <p class="type" id="v-type"></p>
+        <h2 id="v-title"></h2>
+        <p class="desc" id="v-desc"></p>
+        <dl class="meta" id="v-meta"></dl>
+        <div class="tags" id="v-skills"></div>
+        <div class="links" id="v-links"></div>
+      </aside>
     </div>
-    <aside class="info">
-      <p class="type" id="v-type"></p>
-      <h2 id="v-title"></h2>
-      <p class="desc" id="v-desc"></p>
-      <dl class="meta" id="v-meta"></dl>
-      <div class="tags" id="v-skills"></div>
-      <div class="links" id="v-links"></div>
-    </aside>
   </div>
 </dialog>
 
 <style>
   .shell { position: relative; width: min(1240px, 100%); max-height: 100%; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8); }
+  .scroll { display: contents; }
   .x { position: absolute; top: .9rem; right: .9rem; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--text); background: rgba(18, 18, 20, .75); border: 1px solid rgba(255, 255, 255, .12); transition: transform .5s var(--ease), border-color .3s; }
   .x:hover { transform: rotate(90deg); border-color: var(--orange); }
+  .x.sh { right: 3.9rem; } .x.sh:hover { transform: none; }
   .stage { position: relative; background: #050507; height: min(80dvh, 780px); }
   .media { position: absolute; inset: 0; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
   .media :global(img) { width: 100%; height: 100%; object-fit: contain; animation: swap .6s var(--ease) both; }
@@ -49,10 +54,11 @@ import Icon from './Icon.astro';
   .tags { display: flex; flex-wrap: wrap; gap: .5rem; }
   .tags :global(span) { padding: .35rem .8rem; border-radius: 999px; font-size: .82rem; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
   .links { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: auto; padding-top: .5rem; }
-  .links :global(button.btn) { cursor: pointer; font: inherit; font-weight: 600; }
+  .scroll::-webkit-scrollbar-track, .info::-webkit-scrollbar-track { margin: 16px 0; }   /* keeps the scrollbar away from the rounded corners */
 
   @media (max-width: 820px) {
-    .shell { grid-template-columns: 1fr; overflow: auto; }
+    .shell { display: flex; flex-direction: column; }
+    .scroll { display: block; flex: 1; min-height: 0; overflow: auto; }
     .stage { height: min(56dvh, 520px); }
     .info { max-height: none; overflow: visible; padding: 1.6rem 1.3rem 2rem; }
   }
@@ -61,24 +67,17 @@ import Icon from './Icon.astro';
 <script>
   import { wireDialog, openDialog } from '../lib/dialog';
 
-  // How the address changes while a work is open:
-  //   'push'    = adds a history entry, so the Back button closes the viewer (nicest on phones)
-  //   'replace' = only swaps the address, Back leaves the page (the safe choice if Back ever misbehaves)
-  const HISTORY_MODE: 'push' | 'replace' = 'push';
-
+  // The address bar is only ever swapped with replaceState (never pushState or history.back),
+  // so opening and closing the viewer can't trigger a page navigation, reload or loader.
   const dlg = document.getElementById('viewer') as HTMLDialogElement;
   wireDialog(dlg);
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
   const mk = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
   type Slide = { kind: 'img' | 'frame' | 'file'; src: string; ratio?: string };
-  let work: any = null;
-  let media: Slide[] = [];
-  let idx = 0;
-  let urlMode: '' | 'push' | 'replace' = '';
-  let baseUrl = '', prevTitle = '';
+  let work: any = null, media: Slide[] = [], idx = 0;
+  let restore: { url: string; title: string } | null = null;
 
-  // ---------- video links ----------
   function toEmbed(url: string, ratio: string): Slide | null {
     try {
       const x = new URL(url);
@@ -146,9 +145,7 @@ import Icon from './Icon.astro';
     [1, -1].forEach((d) => { const nx = media[(idx + d + media.length) % media.length]; if (nx.kind === 'img') new Image().src = nx.src; });
   }
 
-  // ---------- open and close (with the address bar) ----------
-  // mode: 'push' = opened by a click on a card, 'restore' = reopened by the Forward button, 'direct' = the page itself is this work
-  function openItem(w: any, mode: 'push' | 'restore' | 'direct') {
+  function openItem(w: any, direct: boolean) {
     work = w;
     const emb = w.videoUrl ? toEmbed(w.videoUrl, w.videoRatio) : null;
     media = [...(emb ? [emb] : []), ...w.images.map((src: string) => ({ kind: 'img' as const, src }))];
@@ -169,70 +166,35 @@ import Icon from './Icon.astro';
     if (w.liveUrl) link(w.liveUrl, 'Visit website', true);
     if (w.videoUrl) link(w.videoUrl, emb ? 'Open original video' : 'Watch video', !emb && !w.liveUrl);
     if (w.sourceUrl) link(w.sourceUrl, 'View original post', false);
-    if (w.url) {
-      const sh = mk('button', 'btn ghost', 'Share') as HTMLButtonElement;
-      sh.type = 'button';
-      sh.dataset.share = JSON.stringify({ url: w.url, title: w.title, text: w.description });
-      links.appendChild(sh);
-    }
+    $('v-share').dataset.share = JSON.stringify({ url: w.url, title: w.title, text: w.description });
     $('v-dots').innerHTML = '';
     show(0);
 
-    if (!dlg.open) prevTitle = document.title;
-    document.title = `${w.title} | Riviru Manthilake`;
-    urlMode = '';
-    if (w.url && mode === 'push' && location.pathname !== w.url) {
-      baseUrl = location.pathname + location.search + location.hash;
-      const state = { ...(history.state || {}), viewer: w.url };
-      if (HISTORY_MODE === 'push') history.pushState(state, '', w.url); else history.replaceState(state, '', w.url);
-      urlMode = HISTORY_MODE;
-    } else if (mode === 'restore') urlMode = 'push';
+    if (!dlg.open) restore = direct ? { url: w.parent, title: w.parentTitle } : { url: location.pathname + location.search + location.hash, title: document.title };
+    document.title = `${w.title} • Riviru Manthilake`;
+    if (w.url && location.pathname !== w.url) history.replaceState(history.state, '', w.url);
     openDialog(dlg);
-  }
-
-  function releaseUrl() {   // runs when the viewer closes: puts the address bar back
-    const was = urlMode; urlMode = '';
-    if (was === 'push') history.back();
-    else if (was === 'replace') { const { viewer, ...rest } = history.state || {}; history.replaceState(rest, '', baseUrl); }
   }
 
   dlg.addEventListener('close', () => {
     $('v-media').innerHTML = '';   // stops any playing video
-    if (prevTitle) document.title = prevTitle;
-    releaseUrl();
+    if (restore) { history.replaceState(history.state, '', restore.url); document.title = restore.title; restore = null; }
   });
+  document.addEventListener('astro:before-swap', () => { if (dlg.open) { restore = null; dlg.close(); } });
 
-  function findItem(url: string) {
-    const own = document.getElementById('item-data');
-    if (own) { try { const w = JSON.parse(own.textContent || ''); if (w.url === url) return w; } catch {} }
-    for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-work]'))) {
-      try { const w = JSON.parse(el.dataset.work!); if (w.url === url) return w; } catch {}
-    }
-    return null;
-  }
-
-  // Back and Forward buttons
-  window.addEventListener('popstate', () => {
-    const key = history.state?.viewer;
-    if (dlg.open && !key && urlMode === 'push') { urlMode = ''; document.title = prevTitle || document.title; dlg.classList.add('closing'); setTimeout(() => { dlg.close(); dlg.classList.remove('closing'); }, 260); }
-    else if (!dlg.open && key) { const w = findItem(key); if (w) openItem(w, 'restore'); }
-  });
-  // never leave the viewer open on top of a different page
-  document.addEventListener('astro:before-swap', () => { if (dlg.open) { urlMode = ''; dlg.close(); } });
-
-  // a work's own page (/work/some-name/) opens the viewer by itself
+  // an item address (/work/some-name/) renders the normal page and opens the viewer on top
   function autoOpen() {
     const el = document.getElementById('item-data');
     if (!el || el.dataset.opened) return;
     el.dataset.opened = '1';
-    try { openItem(JSON.parse(el.textContent || ''), 'direct'); } catch {}
+    try { openItem(JSON.parse(el.textContent || ''), true); } catch {}
   }
   document.addEventListener('astro:page-load', autoOpen);
   window.addEventListener('load', autoOpen);
 
   document.addEventListener('click', (e) => {
     const c = (e.target as HTMLElement).closest<HTMLElement>('[data-work]');
-    if (c?.dataset.work) openItem(JSON.parse(c.dataset.work), 'push');
+    if (c?.dataset.work) openItem(JSON.parse(c.dataset.work), false);
   });
   $('v-prev').addEventListener('click', () => show(idx - 1));
   $('v-next').addEventListener('click', () => show(idx + 1));

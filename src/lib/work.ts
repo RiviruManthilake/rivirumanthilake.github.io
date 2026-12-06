@@ -9,18 +9,17 @@ export function toWork(e: CollectionEntry<'work'>) {
     client: d.client ?? '', clientLabel: 'Client', date: iso(d.date), skills: d.skills,
     images: [d.cover, ...(d.gallery ?? [])],
     videoUrl: d.videoUrl ?? '', videoRatio: d.videoRatio ?? '', sourceUrl: d.sourceUrl ?? '', liveUrl: d.liveUrl ?? '',
-    parent: '/work/', parentLabel: 'All work',
+    parent: '/work/', parentTitle: 'Work • Riviru Manthilake',
   };
 }
 export type Work = ReturnType<typeof toWork>;
 
-// moments use the same viewer as work
 export function toMoment(e: CollectionEntry<'moments'>): Work {
   const d = e.data;
   return {
     id: e.id, slug: e.id, url: `/moments/${e.id}/`, title: d.title, type: d.category, description: d.caption,
     client: d.event ?? '', clientLabel: 'Event', date: iso(d.date), skills: [],
     images: d.images, videoUrl: '', videoRatio: '', sourceUrl: '', liveUrl: '',
-    parent: '/recognition/#moments', parentLabel: 'All moments',
+    parent: '/recognition/', parentTitle: 'Recognition • Riviru Manthilake',
   };
 }

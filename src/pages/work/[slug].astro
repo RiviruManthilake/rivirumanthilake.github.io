@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import ItemDetail from '../../components/ItemDetail.astro';
+import WorkPageBody from '../../components/WorkPageBody.astro';
 import { allWork } from '../../lib/content';
 import { toWork } from '../../lib/work';
 
@@ -10,7 +10,8 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 const desc = item.description.length > 155 ? item.description.slice(0, 152) + '…' : item.description;
 ---
-<Layout title={`${item.title} | Riviru Manthilake`} description={desc} image={`/og/work/${item.slug}.jpg`}
+<Layout title={`${item.title} • Riviru Manthilake`} description={desc} image={`/og/work/${item.slug}.jpg`}
   ctaLead="Want something" ctaAccent="like this?" ctaText="Tell me what you're working on and we'll figure it out together.">
-  <ItemDetail item={item} />
+  <WorkPageBody />
+  <script is:inline type="application/json" id="item-data" set:html={JSON.stringify(item).replace(/</g, '\\u003c')}></script>
 </Layout>

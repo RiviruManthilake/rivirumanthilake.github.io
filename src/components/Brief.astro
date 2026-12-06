@@ -36,7 +36,8 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
       <i></i>
     </div>
 
-    <form id="brief-form" novalidate autocomplete="off">
+    <div class="scroll">
+<form id="brief-form" novalidate autocomplete="off">
       <p class="eyebrow" id="brief-step"></p>
       <p class="note">Everything is required unless it says optional.</p>
 
@@ -192,6 +193,7 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
         Close
       </button>
     </div>
+  </div>
   </div>
 </dialog>
 
@@ -459,6 +461,12 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
   }
 </style>
 
+
+<style>
+  .shell { overflow: hidden !important; padding: 0 !important; display: flex; flex-direction: column; }
+  .scroll { overflow: auto; min-height: 0; padding: 2.4rem clamp(1.3rem, 4vw, 2.4rem) 2rem; }
+  .scroll::-webkit-scrollbar-track { margin: 18px 0; }
+</style>
 <script>
   import { wireDialog, openDialog } from "../lib/dialog";
 

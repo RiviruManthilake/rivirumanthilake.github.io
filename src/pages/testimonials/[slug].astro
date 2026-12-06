@@ -1,45 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import NetworkBg from '../../components/NetworkBg.astro';
+import RecognitionBody from '../../components/RecognitionBody.astro';
+import TestimonialDialog from '../../components/TestimonialDialog.astro';
 import { allTestimonials } from '../../lib/content';
 
 export async function getStaticPaths() {
   return (await allTestimonials()).map((e) => ({ params: { slug: e.id }, props: { t: e.data, slug: e.id } }));
 }
 const { t, slug } = Astro.props;
-const who = [t.role, t.org].filter(Boolean).join(', ');
-const initials = t.name.split(/\s+/).map((w: string) => w[0]).slice(0, 2).join('').toUpperCase();
-const share = JSON.stringify({ url: `/testimonials/${slug}/`, title: `A kind word from ${t.name}`, text: t.quote });
 const desc = t.quote.length > 150 ? t.quote.slice(0, 147) + '…' : t.quote;
+const data = JSON.stringify({ slug, name: t.name, role: t.role ?? '', org: t.org ?? '', quote: t.quote, photo: t.photo ?? '' }).replace(/</g, '\\u003c');
 ---
-<Layout title={`${t.name} | Testimonial | Riviru Manthilake`} description={desc} image={`/og/testimonials/${slug}.jpg`}
+<Layout title={`${t.name} • Testimonial • Riviru Manthilake`} description={desc} image={`/og/testimonials/${slug}.jpg`}
   ctaLead="Want to work" ctaAccent="together?" ctaText="Got an idea? Tell me about it and let's make something good.">
-  <section class="page container rel">
-    <NetworkBg />
-    <a class="back enter" href="/recognition/#testimonials">← All testimonials</a>
-    <p class="eyebrow enter" style="--d:.06s">Testimonial</p>
-    <figure class="big enter" style="--d:.12s">
-      <span class="mark" aria-hidden="true">“</span>
-      <blockquote>{t.quote}</blockquote>
-      <figcaption>
-        {t.photo ? <img src={t.photo} alt={t.name} width="56" height="56" /> : <span class="av">{initials}</span>}
-        <span class="who"><b>{t.name}</b><em>{who}</em></span>
-      </figcaption>
-    </figure>
-    <button type="button" class="btn ghost enter" style="--d:.2s" data-share={share}>Share</button>
-  </section>
+  <RecognitionBody />
+  <TestimonialDialog />
+  <script is:inline type="application/json" id="testimonial-data" set:html={data}></script>
 </Layout>
-
-<style>
-  .rel { position: relative; isolation: isolate; }
-  .back { display: inline-block; color: var(--muted); margin-bottom: 1.4rem; transition: color .3s; }
-  .back:hover { color: var(--orange); }
-  .big { max-width: 780px; margin: 1.6rem 0 2rem; padding: clamp(1.6rem, 4vw, 2.6rem); border: 1px solid var(--line); border-radius: 28px; background: var(--surface); }
-  .mark { font-family: var(--font-display); font-size: 5rem; line-height: .6; display: block; height: 2rem; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  blockquote { font-size: clamp(1.2rem, 2.6vw, 1.7rem); line-height: 1.5; margin: 1.2rem 0 1.8rem; }
-  figcaption { display: flex; align-items: center; gap: 1rem; }
-  figcaption img, .av { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
-  .av { display: grid; place-items: center; font-weight: 700; color: #140a05; background: var(--grad); }
-  .who { display: grid; } .who em { font-style: normal; color: var(--muted); }
-  button { cursor: pointer; font: inherit; font-weight: 600; }
-</style>
