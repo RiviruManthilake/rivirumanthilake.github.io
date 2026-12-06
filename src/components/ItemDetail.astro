@@ -1,0 +1,50 @@
+---
+import NetworkBg from './NetworkBg.astro';
+import type { Work } from '../lib/work';
+
+const { item } = Astro.props as { item: Work };
+const share = JSON.stringify({ url: item.url, title: item.title, text: item.description });
+const data = JSON.stringify(item).replace(/</g, '\\u003c');
+const when = new Date(item.date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+---
+<section class="page container rel">
+  <NetworkBg />
+  <a class="back enter" href={item.parent}>← {item.parentLabel}</a>
+  <p class="eyebrow enter" style="--d:.06s">{item.type}</p>
+  <h1 class="page-title enter" style="--d:.12s">{item.title}</h1>
+  <p class="lead enter" style="--d:.18s">{item.description}</p>
+
+  <div class="meta enter" style="--d:.24s">
+    {item.client && <span>{item.clientLabel}: <b>{item.client}</b></span>}
+    <span>Date: <b>{when}</b></span>
+  </div>
+  {item.skills.length > 0 && <div class="tags enter" style="--d:.28s">{item.skills.map((s) => <span>{s}</span>)}</div>}
+
+  <div class="actions enter" style="--d:.32s">
+    {item.liveUrl && <a class="btn primary" href={item.liveUrl} target="_blank" rel="noopener noreferrer">Visit website ↗</a>}
+    {item.videoUrl && <a class="btn ghost" href={item.videoUrl} target="_blank" rel="noopener noreferrer">Watch video ↗</a>}
+    {item.sourceUrl && <a class="btn ghost" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">View original post ↗</a>}
+    <button type="button" class="btn ghost" data-share={share}>Share</button>
+  </div>
+
+  <div class="shots">
+    {item.images.map((src) => <img src={src} alt={item.title} loading="lazy" decoding="async" />)}
+  </div>
+
+  <!-- the viewer reads this and opens itself over the page -->
+  <script is:inline type="application/json" id="item-data" set:html={data}></script>
+</section>
+
+<style>
+  .rel { position: relative; isolation: isolate; }
+  .back { display: inline-block; color: var(--muted); margin-bottom: 1.4rem; transition: color .3s; }
+  .back:hover { color: var(--orange); }
+  .meta { display: flex; flex-wrap: wrap; gap: .4rem 2rem; margin: 1.6rem 0 1rem; color: var(--muted); }
+  .meta b { color: var(--text); font-weight: 500; }
+  .tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tags span { padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--line); font-size: .85rem; background: rgba(255, 255, 255, .03); }
+  .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.8rem 0 3rem; }
+  .actions .btn { cursor: pointer; font: inherit; font-weight: 600; }
+  .shots { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .shots img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+</style>

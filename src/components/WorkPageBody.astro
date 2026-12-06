@@ -1,0 +1,16 @@
+---
+import WorkIntro from './WorkIntro.astro';
+import WorkGallery from './WorkGallery.astro';
+---
+<section class="page container">
+  <WorkIntro />
+  <WorkGallery />
+</section>
+
+<style>
+  .page { position: relative; isolation: isolate; }
+</style>
+
+<script>
+  import '../scripts/work-page.ts';
+</script>

@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ItemDetail from '../../components/ItemDetail.astro';
+import { allWork } from '../../lib/content';
+import { toWork } from '../../lib/work';
+
+export async function getStaticPaths() {
+  return (await allWork()).map((e) => ({ params: { slug: e.id }, props: { item: toWork(e) } }));
+}
+const { item } = Astro.props;
+const desc = item.description.length > 155 ? item.description.slice(0, 152) + '…' : item.description;
+---
+<Layout title={`${item.title} | Riviru Manthilake`} description={desc} image={`/og/work/${item.slug}.jpg`}
+  ctaLead="Want something" ctaAccent="like this?" ctaText="Tell me what you're working on and we'll figure it out together.">
+  <ItemDetail item={item} />
+</Layout>

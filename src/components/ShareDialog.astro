@@ -1,0 +1,83 @@
+---
+---
+<dialog id="share" class="sheet" transition:persist aria-labelledby="share-title">
+  <div class="shell">
+    <button type="button" class="x" data-close aria-label="Close">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <p class="eyebrow">Share</p>
+    <h2 id="share-title"></h2>
+    <div class="copy">
+      <input id="share-url" readonly aria-label="Link" />
+      <button type="button" class="btn primary" id="share-copy">Copy link</button>
+    </div>
+    <div class="nets">
+      <a class="chip" id="sh-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="chip" id="sh-fb" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a class="chip" id="sh-in" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a class="chip" id="sh-x" target="_blank" rel="noopener noreferrer">X</a>
+      <a class="chip" id="sh-mail">Email</a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .shell { position: relative; width: min(520px, 100%); padding: 2.2rem clamp(1.3rem, 4vw, 2rem) 1.8rem; background: rgba(18, 18, 20, .94); border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8); }
+  .x { position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--text); background: transparent; border: 1px solid var(--line); transition: transform .5s var(--ease), border-color .3s; }
+  .x:hover { transform: rotate(90deg); border-color: var(--orange); }
+  h2 { font-size: 1.5rem; margin: .5rem 2.6rem 1.3rem 0; }
+  .copy { display: flex; gap: .6rem; }
+  .copy input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: .75rem 1.1rem; }
+  .copy .btn { cursor: pointer; font: inherit; font-weight: 600; padding: .75rem 1.3rem; white-space: nowrap; }
+  .nets { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.3rem; }
+  .nets .chip { text-decoration: none; }
+</style>
+
+<script>
+  import { wireDialog, openDialog } from '../lib/dialog';
+
+  const dlg = document.getElementById('share') as HTMLDialogElement;
+  wireDialog(dlg);
+  const $ = (id: string) => document.getElementById(id)!;
+  const urlInput = $('share-url') as HTMLInputElement;
+  const copyBtn = $('share-copy');
+  type Payload = { url: string; title: string; text?: string };
+  let timer: number | undefined;
+
+  function showDialog(p: Payload, url: string) {
+    const e = encodeURIComponent;
+    $('share-title').textContent = p.title;
+    urlInput.value = url;
+    ($('sh-wa') as HTMLAnchorElement).href = `https://wa.me/?text=${e(p.title + ' ' + url)}`;
+    ($('sh-fb') as HTMLAnchorElement).href = `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`;
+    ($('sh-in') as HTMLAnchorElement).href = `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`;
+    ($('sh-x') as HTMLAnchorElement).href = `https://twitter.com/intent/tweet?url=${e(url)}&text=${e(p.title)}`;
+    ($('sh-mail') as HTMLAnchorElement).href = `mailto:?subject=${e(p.title)}&body=${e((p.text ? p.text + '\n\n' : '') + url)}`;
+    copyBtn.textContent = 'Copy link';
+    openDialog(dlg);
+  }
+
+  document.addEventListener('click', async (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-share]');
+    if (!b) return;
+    ev.preventDefault();
+    let p: Payload;
+    try { p = JSON.parse(b.dataset.share!); } catch { return; }
+    const url = new URL(p.url, location.origin).href;
+    // phones: the native share sheet (WhatsApp, Instagram, Messages and so on)
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+      try { await navigator.share({ title: p.title, text: p.text, url }); return; }
+      catch (err) { if ((err as Error).name === 'AbortError') return; }
+    }
+    showDialog(p, url);
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(urlInput.value); }
+    catch { urlInput.select(); document.execCommand('copy'); }
+    copyBtn.textContent = 'Copied ✓';
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (copyBtn.textContent = 'Copy link'), 2000);
+  });
+  urlInput.addEventListener('focus', () => urlInput.select());
+</script>

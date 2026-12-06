@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="tdialog" class="sheet" aria-label="Testimonial">
+  <div class="shell">
+    <button type="button" class="x sh" id="t-share" aria-label="Share"><Icon name="share" /></button>
+    <button type="button" class="x" data-close aria-label="Close"><Icon name="close" /></button>
+    <p class="eyebrow">Testimonial</p>
+    <span class="mark" aria-hidden="true">“</span>
+    <blockquote id="t-quote"></blockquote>
+    <div class="by">
+      <img id="t-img" alt="" width="56" height="56" hidden />
+      <span class="av" id="t-av" hidden></span>
+      <span class="who"><b id="t-name"></b><em id="t-role"></em></span>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .shell { position: relative; width: min(720px, 100%); max-height: 100%; overflow: hidden auto; padding: 2.6rem clamp(1.4rem, 4vw, 2.6rem) 2.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8); }
+  .x { position: absolute; top: .9rem; right: .9rem; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--text); background: rgba(18, 18, 20, .75); border: 1px solid rgba(255, 255, 255, .12); transition: transform .5s var(--ease), border-color .3s; }
+  .x:hover { transform: rotate(90deg); border-color: var(--orange); }
+  .x.sh { right: 3.9rem; } .x.sh:hover { transform: none; }
+  .mark { font-family: var(--font-display); font-size: 5rem; line-height: .6; display: block; height: 2rem; margin-top: 1rem; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  blockquote { font-size: clamp(1.15rem, 2.6vw, 1.55rem); line-height: 1.5; margin: 1.2rem 0 1.8rem; }
+  .by { display: flex; align-items: center; gap: 1rem; }
+  .by img, .av { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+  .av { display: grid; place-items: center; font-weight: 700; color: #140a05; background: var(--grad); }
+  .who { display: grid; } .who em { font-style: normal; color: var(--muted); }
+</style>
+
+<script>
+  import { wireDialog, openDialog } from '../lib/dialog';
+
+  function init() {
+    const dlg = document.getElementById('tdialog') as HTMLDialogElement | null;
+    const raw = document.getElementById('testimonial-data');
+    if (!dlg || !raw || dlg.dataset.bound) return;
+    dlg.dataset.bound = '1';
+    const t = JSON.parse(raw.textContent || '{}');
+    const $ = (id: string) => document.getElementById(id)!;
+    $('t-quote').textContent = t.quote;
+    $('t-name').textContent = t.name;
+    $('t-role').textContent = [t.role, t.org].filter(Boolean).join(', ');
+    const img = $('t-img') as HTMLImageElement, av = $('t-av');
+    if (t.photo) { img.src = t.photo; img.alt = t.name; img.hidden = false; }
+    else { av.textContent = t.name.split(/\s+/).map((w: string) => w[0]).slice(0, 2).join('').toUpperCase(); av.hidden = false; }
+    $('t-share').dataset.share = JSON.stringify({ url: `/testimonials/${t.slug}/`, title: `A kind word from ${t.name}`, text: t.quote });
+
+    wireDialog(dlg);
+    dlg.addEventListener('close', () => {
+      history.replaceState(history.state, '', '/recognition/#testimonials');
+      document.title = 'Recognition • Riviru Manthilake';
+    });
+    openDialog(dlg);
+  }
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>

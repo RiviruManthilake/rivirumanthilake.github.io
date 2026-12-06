@@ -1,152 +1,60 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection } from 'astro:content';
+import { SECTIONS } from '../config';
 
-const live = ({ data }: any) => !(import.meta.env.PROD && data.draft); // drafts only show in dev
-const tests = (await getCollection("testimonials", live)).sort(
-  (a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0),
-);
-const initials = (n: string) =>
-  n
-    .split(/\s+/)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+const live = ({ data }: any) => !(import.meta.env.PROD && data.draft);
+const tests = SECTIONS.recognition
+  ? (await getCollection('testimonials', live)).sort((a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0))
+  : [];
+const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const T_SIZE = 9; // testimonials per page
 ---
 <section class="sec container" id="testimonials">
-    <div class="head reveal">
-      <p class="eyebrow">
-        Testimonials
-      </p>
-      <h2>
-        In their <span class="grad-text">words</span>
-      </h2>
-    </div>
-    {tests.length ? (
-      <>
-        <div class="quotes" data-paged data-size={T_SIZE}>
-          {tests.map((t) => (
+  <div class="head reveal"><p class="eyebrow">Testimonials</p><h2>In their <span class="grad-text">words</span></h2></div>
+  {tests.length ? (
+    <>
+      <div class="quotes" data-paged data-size={T_SIZE}>
+        {tests.map((t) => {
+          const url = `/testimonials/${t.id}/`;
+          const share = JSON.stringify({ url, title: `A kind word from ${t.data.name}`, text: t.data.quote });
+          return (
             <figure class="quote">
-              <span class="mark" aria-hidden="true">
-                “
-              </span>
+              <span class="mark" aria-hidden="true">“</span>
               <blockquote>{t.data.quote}</blockquote>
               <figcaption>
-                {t.data.photo ? (
-                  <img
-                    src={t.data.photo}
-                    alt={t.data.name}
-                    width="48"
-                    height="48"
-                    loading="lazy"
-                  />
-                ) : (
-                  <span class="av">{initials(t.data.name)}</span>
-                )}
-                <span class="who">
-                  <b>{t.data.name}</b>
-                  <em>
-                    {[t.data.role, t.data.org].filter(Boolean).join(", ")}
-                  </em>
-                </span>
+                {t.data.photo
+                  ? <img src={t.data.photo} alt={t.data.name} width="48" height="48" loading="lazy" />
+                  : <span class="av">{initials(t.data.name)}</span>}
+                <span class="who"><b><a href={url}>{t.data.name}</a></b><em>{[t.data.role, t.data.org].filter(Boolean).join(', ')}</em></span>
+                <button type="button" class="share" data-share={share} aria-label={`Share the testimonial from ${t.data.name}`}>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+                </button>
               </figcaption>
             </figure>
-          ))}
-        </div>
-        <nav class="pager" aria-label="Testimonial pages" hidden></nav>
-      </>
-    ) : (
-      <p class="empty">Testimonials are on their way.</p>
-    )}
-  </section>
+          );
+        })}
+      </div>
+      <nav class="pager" aria-label="Testimonial pages" hidden></nav>
+    </>
+  ) : <p class="empty">Testimonials are on their way.</p>}
+</section>
 
 <style>
-  .rel,
-  .sec {
-    position: relative;
-    isolation: isolate;
-  }
-  .sec {
-    padding: 3.5rem 0;
-  }
-  .head {
-    margin-bottom: 2.4rem;
-  }
-  h2 {
-    font-size: clamp(2rem, 4.6vw, 3.2rem);
-    margin-top: 0.7rem;
-  }
-  .empty {
-    color: var(--muted);
-    padding: 2rem 0;
-  }
-  .quotes {
-    columns: 3 320px;
-    column-gap: 1.2rem;
-  }
-  .quote {
-    break-inside: avoid;
-    margin: 0 0 1.2rem;
-    padding: 1.8rem;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: var(--surface);
-    position: relative;
-    transition:
-      border-color 0.5s var(--ease),
-      translate 0.6s var(--ease);
-  }
-  .quote:hover {
-    border-color: rgba(255, 138, 31, 0.6);
-    translate: 0 -4px;
-  }
-  .mark {
-    font-family: var(--font-display);
-    font-size: 4rem;
-    line-height: 0.6;
-    display: block;
-    height: 1.6rem;
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  blockquote {
-    color: var(--text);
-    font-size: 1.05rem;
-    margin: 1rem 0 1.4rem;
-  }
-  figcaption {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-  }
-  figcaption img,
-  .av {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex: none;
-  }
-  .av {
-    display: grid;
-    place-items: center;
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: #140a05;
-    background: var(--grad);
-  }
-  .who {
-    display: grid;
-  }
-  .who b {
-    font-weight: 600;
-  }
-  .who em {
-    font-style: normal;
-    color: var(--muted);
-    font-size: 0.88rem;
-  }
+  .sec { position: relative; isolation: isolate; padding: 3.5rem 0; }
+  .head { margin-bottom: 2.4rem; }
+  h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin-top: .7rem; }
+  .empty { color: var(--muted); padding: 2rem 0; }
+  .quotes { columns: 3 320px; column-gap: 1.2rem; }
+  .quote { break-inside: avoid; margin: 0 0 1.2rem; padding: 1.8rem; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); transition: border-color .5s var(--ease), translate .6s var(--ease); }
+  .quote:hover { border-color: rgba(255, 138, 31, .6); translate: 0 -4px; }
+  .mark { font-family: var(--font-display); font-size: 4rem; line-height: .6; display: block; height: 1.6rem; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  blockquote { color: var(--text); font-size: 1.05rem; margin: 1rem 0 1.4rem; }
+  figcaption { display: flex; align-items: center; gap: .9rem; }
+  figcaption img, .av { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+  .av { display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: #140a05; background: var(--grad); }
+  .who { display: grid; flex: 1; min-width: 0; }
+  .who b { font-weight: 600; } .who a:hover { color: var(--orange); }
+  .who em { font-style: normal; color: var(--muted); font-size: .88rem; }
+  .share { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--muted); background: transparent; border: 1px solid var(--line); transition: color .3s, border-color .3s; }
+  .share:hover { color: var(--orange); border-color: var(--orange); }
 </style>

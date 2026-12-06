@@ -1,0 +1,157 @@
+---
+---
+<dialog id="search" class="sheet" transition:persist aria-label="Search">
+  <div class="shell">
+    <div class="field">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="s-input" type="search" name="q" placeholder="Search work, moments, testimonials…" autocomplete="off" spellcheck="false" aria-label="Search" />
+      <button type="button" class="esc" data-close aria-label="Close search">Esc</button>
+    </div>
+    <div class="list" id="s-list" role="listbox"></div>
+    <p class="hint"><span>↑ ↓ to move · Enter to open</span><span>Ctrl K or / to search anywhere</span></p>
+  </div>
+</dialog>
+
+<style is:global>
+  #search.sheet { place-items: start center; }
+  #search .shell { width: min(660px, 100%); margin-top: min(12vh, 7rem); max-height: 78dvh; display: flex; flex-direction: column; background: rgba(18, 18, 20, .94); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8); }
+  #search .field { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+  #search .field input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; color: var(--text); background: transparent; border: 0; outline: 0; }
+  #search .field input::placeholder { color: var(--muted); }
+  #search .esc { font: inherit; font-size: .72rem; padding: .25rem .55rem; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: transparent; cursor: pointer; }
+  #search .list { overflow: auto; padding: .5rem; }
+  #search .group { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); padding: .9rem .8rem .4rem; }
+  #search .row { display: flex; align-items: center; gap: .9rem; padding: .6rem .8rem; border-radius: 14px; transition: background .25s; }
+  #search .row.on { background: rgba(255, 255, 255, .07); }
+  #search .row img, #search .th { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; background: var(--surface); }
+  #search .th { display: grid; place-items: center; color: var(--orange); border: 1px solid var(--line); font-size: 1.2rem; }
+  #search .txt { display: grid; min-width: 0; }
+  #search .txt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #search .txt em { font-style: normal; color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #search .none { padding: 2rem 1rem; text-align: center; color: var(--muted); display: grid; gap: 1rem; justify-items: center; }
+  #search .hint { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+  @media (hover: none) { #search .hint { display: none; } }
+</style>
+
+<script>
+  import { wireDialog, openDialog, closeDialog } from '../lib/dialog';
+
+  type Item = { k: string; t: string; s?: string; x?: string; u: string; i?: string; a?: string; m?: number; _t: string; _s: string; _x: string };
+  const dlg = document.getElementById('search') as HTMLDialogElement;
+  const input = document.getElementById('s-input') as HTMLInputElement;
+  const list = document.getElementById('s-list') as HTMLElement;
+  wireDialog(dlg);
+
+  const GROUPS = [
+    { k: 'work', label: 'Work', empty: 'Latest work' },
+    { k: 'moment', label: 'Moments', empty: 'Moments' },
+    { k: 'testimonial', label: 'Testimonials', empty: 'Testimonials' },
+    { k: 'page', label: 'Pages', empty: 'Quick links' },
+  ];
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+    const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e;
+  };
+
+  let index: Item[] | null = null, loading: Promise<void> | null = null;
+  let rows: HTMLAnchorElement[] = [], active = 0;
+
+  function ensure() {
+    if (index) return Promise.resolve();
+    loading ??= fetch('/search-index.json').then((r) => r.json()).then((d: Item[]) => {
+      index = d.map((it) => ({ ...it, _t: norm(it.t), _s: norm(it.s || ''), _x: norm(it.x || '') }));
+    }).catch(() => { index = []; });
+    return loading;
+  }
+
+  function setActive(n: number) {
+    if (!rows.length) return;
+    active = (n + rows.length) % rows.length;
+    rows.forEach((r, i) => { r.classList.toggle('on', i === active); r.setAttribute('aria-selected', String(i === active)); });
+    rows[active].scrollIntoView({ block: 'nearest' });
+  }
+
+  function render(items: Item[], q: string) {
+    list.innerHTML = ''; rows = []; active = 0;
+    if (!items.length) {
+      const box = el('div', 'none');
+      box.append(el('p', '', `Nothing found for “${q}”.`));
+      const a = el('a', 'btn ghost', 'Ask me directly'); a.href = '#brief'; a.setAttribute('data-brief', '');
+      box.append(a); list.append(box); return;
+    }
+    let thumbs = 0;   // thumbnails only for the first few rows, to keep it light
+    for (const g of GROUPS) {
+      const part = items.filter((i) => i.k === g.k).slice(0, 6);
+      if (!part.length) continue;
+      list.append(el('p', 'group', q ? g.label : g.empty));
+      for (const it of part) {
+        const a = el('a', 'row'); a.href = it.u; a.setAttribute('role', 'option');
+        if (it.a === 'brief') a.setAttribute('data-brief', '');
+        if (it.i && thumbs < 5) { thumbs++; const im = el('img'); im.src = it.i; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; a.append(im); }
+        else a.append(el('span', 'th', it.k === 'testimonial' ? '“' : it.k === 'page' ? '→' : '•'));
+        const t = el('span', 'txt'); t.append(el('b', '', it.t)); if (it.s) t.append(el('em', '', it.s));
+        a.append(t); list.append(a); rows.push(a);
+      }
+    }
+    setActive(0);
+  }
+
+  function update() {
+    if (!index) return;
+    const q = input.value.trim(), terms = norm(q).split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      return render([...index.filter((i) => i.k === 'work').slice(0, 4), ...index.filter((i) => i.k === 'page' && i.m)], '');
+    }
+    const scored: [number, Item][] = [];
+    for (const it of index) {
+      let score = 0, ok = true;
+      for (const t of terms) {
+        if (it._t.includes(t)) score += it._t.startsWith(t) ? 14 : 10;   // title matches count most
+        else if (it._s.includes(t)) score += 5;
+        else if (it._x.includes(t)) score += 1;
+        else { ok = false; break; }
+      }
+      if (ok) scored.push([score, it]);
+    }
+    scored.sort((a, b) => b[0] - a[0]);   // stable: ties keep newest first
+    render(scored.slice(0, 30).map((s) => s[1]), q);
+  }
+
+  async function openSearch() {
+    if (document.querySelector('dialog[open]:not(#search)')) return;
+    const nav = document.getElementById('nav');
+    if (nav?.classList.contains('open')) document.querySelector<HTMLElement>('.burger')?.click();
+    openDialog(dlg);
+    input.focus();
+    if (!index) { list.innerHTML = ''; list.append(el('p', 'none', 'Loading…')); }
+    await ensure();
+    update();
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); rows[active]?.click(); }
+  });
+  list.addEventListener('mousemove', (e) => {
+    const r = (e.target as HTMLElement).closest('a.row') as HTMLAnchorElement | null;
+    const i = r ? rows.indexOf(r) : -1;
+    if (i >= 0 && i !== active) setActive(i);
+  });
+  list.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) closeDialog(dlg); });   // the link itself still navigates
+  dlg.addEventListener('close', () => { input.value = ''; });
+
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-search]')) { e.preventDefault(); openSearch(); }
+  });
+  document.addEventListener('pointerover', (e) => {
+    if ((e.target as HTMLElement).closest?.('[data-search]')) ensure();   // start loading before the click
+  });
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    const typing = !!t.matches?.('input, textarea, select, [contenteditable="true"]');
+    if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dlg.open ? closeDialog(dlg) : openSearch(); }
+    else if (e.key === '/' && !typing && !document.querySelector('dialog[open]')) { e.preventDefault(); openSearch(); }
+  });
+</script>

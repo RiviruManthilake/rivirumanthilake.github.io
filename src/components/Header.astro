@@ -18,6 +18,7 @@ const links = [
       <a href="/" class="logo" aria-label="Home">
         <Logo />
       </a>
+      <button type="button" class="s-btn" data-search aria-label="Search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
       <button class="burger" aria-label="Menu" aria-expanded="false">
         <span></span>
         <span></span>
@@ -290,6 +291,10 @@ const links = [
       margin: 0.3rem 0 0;
     }
   }
+
+  .s-btn { order: 3; width: 40px; height: 40px; margin-left: .4rem; display: grid; place-items: center; border-radius: 50%; border: 0; background: transparent; color: var(--muted); cursor: pointer; transition: color .4s var(--ease), background .4s var(--ease); }
+  .s-btn:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+  @media (max-width: 760px) { .s-btn { order: 1; margin-left: auto; margin-right: .2rem; } .burger { order: 2; } .nav { order: 4; } }
 </style>
 
 <script>

@@ -5,6 +5,8 @@ import Footer from "../components/Footer.astro";
 import Brief from "../components/Brief.astro";
 import Loader from "../components/Loader.astro";
 import WorkViewer from "../components/WorkViewer.astro";
+import SearchDialog from '../components/SearchDialog.astro';
+import ShareDialog from '../components/ShareDialog.astro';
 import { ClientRouter } from "astro:transitions";
 import { SITE } from "../config";
 
@@ -153,6 +155,8 @@ const schema = {
     <Footer ctaLead={ctaLead} ctaAccent={ctaAccent} ctaText={ctaText} />
     <Brief />
     <WorkViewer />
+    <SearchDialog />
+    <ShareDialog />
     <Loader />
   </body>
 </html>
