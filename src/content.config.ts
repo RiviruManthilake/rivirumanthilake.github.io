@@ -6,13 +6,15 @@ const work = defineCollection({
   schema: z.object({
     title: z.string(),
     type: z.enum(['post', 'video', 'website', 'branding', 'other']),
-    cover: z.string(),
+    cover: z.string(),                       // thumbnail shown in the grid (a screenshot of the video works)
     gallery: z.array(z.string()).optional(),
     date: z.coerce.date(),
     client: z.string().optional(),
     description: z.string(),
     skills: z.array(z.string()).default([]),
-    videoUrl: z.string().optional(),
+    videoUrl: z.string().optional(),         // YouTube, Vimeo, Facebook, Google Drive, or a direct .mp4 link
+    videoRatio: z.string().optional(),       // optional shape of the video, e.g. "9/16" for reels. Default 16/9
+    sourceUrl: z.string().optional(),        // link to the original post: adds a "View original post" button
     liveUrl: z.string().optional(),
     featured: z.boolean().default(false),
   }),
@@ -36,7 +38,7 @@ const moments = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/moments' }),
   schema: z.object({
     title: z.string(),
-    category: z.string().default('Moment'),   // e.g. Competition, Award, Event
+    category: z.string().default('Moment'),
     event: z.string().optional(),
     date: z.coerce.date(),
     images: z.array(z.string()).min(1),

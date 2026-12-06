@@ -6,8 +6,8 @@ import Icon from './Icon.astro';
     <button type="button" class="x" data-close aria-label="Close"><Icon name="close" /></button>
     <div class="stage">
       <div class="media" id="v-media"></div>
-      <button type="button" class="arrow prev" id="v-prev" aria-label="Previous image"><Icon name="left" size={22} /></button>
-      <button type="button" class="arrow next" id="v-next" aria-label="Next image"><Icon name="right" size={22} /></button>
+      <button type="button" class="arrow prev" id="v-prev" aria-label="Previous"><Icon name="left" size={22} /></button>
+      <button type="button" class="arrow next" id="v-next" aria-label="Next"><Icon name="right" size={22} /></button>
       <div class="dots" id="v-dots"></div>
     </div>
     <aside class="info">
@@ -28,13 +28,14 @@ import Icon from './Icon.astro';
   .stage { position: relative; background: #050507; height: min(80dvh, 780px); }
   .media { position: absolute; inset: 0; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
   .media :global(img) { width: 100%; height: 100%; object-fit: contain; animation: swap .6s var(--ease) both; }
-  .media :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; animation: swap .6s var(--ease) both; }
+  .media :global(iframe), .media :global(video) { border: 0; background: #000; justify-self: center; align-self: center; animation: swap .6s var(--ease) both; }
+  .media :global(video) { width: 100%; height: 100%; object-fit: contain; }
   @keyframes swap { from { opacity: 0; transform: scale(.985); } }
   .arrow { position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(18, 18, 20, .7); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .3s, scale .4s var(--ease); }
   .arrow:hover { border-color: var(--orange); scale: 1.08; }
   .prev { left: 1rem; } .next { right: 1rem; }
-  .dots { position: absolute; left: 0; right: 0; bottom: 1rem; display: flex; justify-content: center; gap: .5rem; }
-  .dots :global(button) { position: relative; overflow: hidden; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; cursor: pointer; background: rgba(255, 255, 255, .3); transition: width .6s var(--ease); }
+  .dots { position: absolute; left: 0; right: 0; bottom: 1rem; display: flex; justify-content: center; gap: .5rem; pointer-events: none; }
+  .dots :global(button) { pointer-events: auto; position: relative; overflow: hidden; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; cursor: pointer; background: rgba(255, 255, 255, .3); transition: width .6s var(--ease); }
   .dots :global(button)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--grad); opacity: 0; transition: opacity .45s var(--ease); }
   .dots :global(button.on) { width: 26px; }
   .dots :global(button.on)::after { opacity: 1; }
@@ -64,29 +65,62 @@ import Icon from './Icon.astro';
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
   const mk = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
+  type Slide = { kind: 'img' | 'frame' | 'file'; src: string; ratio?: string };
   let work: any = null;
-  let media: { kind: 'img' | 'video'; src: string }[] = [];
+  let media: Slide[] = [];
   let idx = 0;
 
-  function toEmbed(u: string) {
+  // turns a pasted video link into something that can be shown inside the viewer (or null if it can't)
+  function toEmbed(url: string, ratio: string): Slide | null {
     try {
-      const x = new URL(u); const h = x.hostname.replace('www.', '');
-      if (h === 'youtu.be') return 'https://www.youtube.com/embed/' + x.pathname.slice(1);
-      if (h.endsWith('youtube.com') && x.searchParams.get('v')) return 'https://www.youtube.com/embed/' + x.searchParams.get('v');
-      if (h === 'vimeo.com') return 'https://player.vimeo.com/video/' + x.pathname.slice(1);
+      const x = new URL(url);
+      const h = x.hostname.replace(/^(www|m|web)\./, '');
+      const r = (d: string) => ratio || d;
+      if (h === 'youtu.be') return { kind: 'frame', src: 'https://www.youtube.com/embed/' + x.pathname.slice(1), ratio: r('16/9') };
+      if (h.endsWith('youtube.com')) {
+        const v = x.searchParams.get('v');
+        if (v) return { kind: 'frame', src: 'https://www.youtube.com/embed/' + v, ratio: r('16/9') };
+        const m = x.pathname.match(/^\/(shorts|embed|live)\/([\w-]+)/);
+        if (m) return { kind: 'frame', src: 'https://www.youtube.com/embed/' + m[2], ratio: r(m[1] === 'shorts' ? '9/16' : '16/9') };
+      }
+      if (h === 'vimeo.com') {
+        const id = x.pathname.split('/').filter(Boolean).pop();
+        if (id) return { kind: 'frame', src: 'https://player.vimeo.com/video/' + id, ratio: r('16/9') };
+      }
+      if (h === 'facebook.com' || h === 'fb.watch')
+        return { kind: 'frame', src: 'https://www.facebook.com/plugins/video.php?show_text=false&t=0&href=' + encodeURIComponent(url), ratio: r(/\/reel\//.test(x.pathname) ? '9/16' : '16/9') };
+      if (h === 'drive.google.com') {
+        const m = x.pathname.match(/\/file\/d\/([\w-]+)/);
+        if (m) return { kind: 'frame', src: 'https://drive.google.com/file/d/' + m[1] + '/preview', ratio: r('16/9') };
+      }
+      if (/\.(mp4|webm|mov)$/i.test(x.pathname)) return { kind: 'file', src: url };
     } catch {}
-    return '';
+    return null;
+  }
+
+  function shape(el: HTMLElement, ratio = '16/9') {
+    const [a, b] = ratio.replace(':', '/').split('/').map(Number);
+    const ok = a > 0 && b > 0, w = ok ? a : 16, h = ok ? b : 9;
+    el.style.aspectRatio = `${w} / ${h}`;
+    if (w >= h) { el.style.width = '100%'; el.style.height = 'auto'; el.style.maxHeight = '100%'; }
+    else { el.style.height = '100%'; el.style.width = 'auto'; el.style.maxWidth = '100%'; }
   }
 
   function show(n: number) {
     idx = (n + media.length) % media.length;
     const m = media[idx], box = $('v-media');
     box.innerHTML = '';
-    if (m.kind === 'video') {
+    if (m.kind === 'frame') {
       const f = document.createElement('iframe');
-      f.src = m.src; f.allowFullscreen = true; f.title = work.title;
+      f.src = m.src; f.title = work.title; f.allowFullscreen = true;
       f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      shape(f, m.ratio);
       box.appendChild(f);
+    } else if (m.kind === 'file') {
+      const v = document.createElement('video');
+      v.src = m.src; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+      box.appendChild(v);
     } else {
       const im = document.createElement('img'); im.src = m.src; im.alt = work.title; box.appendChild(im);
     }
@@ -96,7 +130,7 @@ import Icon from './Icon.astro';
     if (dots.children.length !== media.length) {
       dots.innerHTML = '';
       media.forEach((_, i) => {
-        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Image ' + (i + 1));
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Slide ' + (i + 1));
         b.addEventListener('click', () => show(i)); dots.appendChild(b);
       });
     }
@@ -106,8 +140,8 @@ import Icon from './Icon.astro';
 
   function open(w: any) {
     work = w;
-    const embed = w.videoUrl ? toEmbed(w.videoUrl) : '';
-    media = [...(embed ? [{ kind: 'video' as const, src: embed }] : []), ...w.images.map((src: string) => ({ kind: 'img' as const, src }))];
+    const emb = w.videoUrl ? toEmbed(w.videoUrl, w.videoRatio) : null;
+    media = [...(emb ? [emb] : []), ...w.images.map((src: string) => ({ kind: 'img' as const, src }))];
     $('v-type').textContent = w.type;
     $('v-title').textContent = w.title;
     $('v-desc').textContent = w.description;
@@ -123,7 +157,8 @@ import Icon from './Icon.astro';
       a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.appendChild(a);
     };
     if (w.liveUrl) link(w.liveUrl, 'Visit website', true);
-    if (w.videoUrl && !embed) link(w.videoUrl, 'Watch video', true);
+    if (w.videoUrl) link(w.videoUrl, emb ? 'Open original video' : 'Watch video', !emb && !w.liveUrl);   // always offered: private or removed videos won't embed
+    if (w.sourceUrl) link(w.sourceUrl, 'View original post', false);
     $('v-dots').innerHTML = '';
     show(0);
     openDialog(dlg);
@@ -139,6 +174,8 @@ import Icon from './Icon.astro';
     if (e.key === 'ArrowLeft') show(idx - 1);
     if (e.key === 'ArrowRight') show(idx + 1);
   });
+  dlg.addEventListener('close', () => { $('v-media').innerHTML = ''; });   // stops any playing video when the viewer closes
+
   let sx = 0;
   const stage = dlg.querySelector('.stage') as HTMLElement;
   stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });

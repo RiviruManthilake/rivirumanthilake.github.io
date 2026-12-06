@@ -7,7 +7,8 @@ export function toWork(e: CollectionEntry<'work'>) {
   return {
     id: e.id, title: d.title, type: d.type as string, description: d.description,
     client: d.client ?? '', clientLabel: 'Client', date: iso(d.date), skills: d.skills,
-    images: [d.cover, ...(d.gallery ?? [])], videoUrl: d.videoUrl ?? '', liveUrl: d.liveUrl ?? '',
+    images: [d.cover, ...(d.gallery ?? [])],
+    videoUrl: d.videoUrl ?? '', videoRatio: d.videoRatio ?? '', sourceUrl: d.sourceUrl ?? '', liveUrl: d.liveUrl ?? '',
   };
 }
 export type Work = ReturnType<typeof toWork>;
@@ -18,6 +19,6 @@ export function toMoment(e: CollectionEntry<'moments'>): Work {
   return {
     id: e.id, title: d.title, type: d.category, description: d.caption,
     client: d.event ?? '', clientLabel: 'Event', date: iso(d.date), skills: [],
-    images: d.images, videoUrl: '', liveUrl: '',
+    images: d.images, videoUrl: '', videoRatio: '', sourceUrl: '', liveUrl: '',
   };
 }
