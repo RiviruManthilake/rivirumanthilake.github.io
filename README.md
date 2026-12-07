@@ -1,43 +1,79 @@
-# Astro Starter Kit: Minimal
+# Riviru Manthilake — Personal Portfolio
 
-```sh
-npm create astro@latest -- --template minimal
-```
+My personal space on the web.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+A place to bring together my work, projects, experiments, interests, and the things I'm exploring along the way.
 
-## 🚀 Project Structure
+**Live Website:** [rivirumanthilake.github.io](https://rivirumanthilake.github.io)
 
-Inside of your Astro project, you'll see the following folders and files:
+---
+
+## About
+
+This repository contains the source code for my personal portfolio website, built to showcase my work across technology and creative media.
+
+From software development and electronics to graphic design, video production, and digital experiences, this is where different parts of what I do come together.
+
+## Built With
+
+- [Astro](https://astro.build/) — Static site framework
+- TypeScript — Type-safe development
+- Three.js — 3D experiences and interactive visuals
+- HTML, CSS & JavaScript — Structure, styling, and functionality
+
+## Project Structure
 
 ```text
 /
-├── public/
+├── public/          # Static assets and media
 ├── src/
-│   └── pages/
-│       └── index.astro
+│   ├── components/  # Reusable UI components
+│   ├── content/     # Portfolio content collections
+│   ├── layouts/     # Page layouts
+│   ├── pages/       # Website routes
+│   └── styles/      # Global styles
 └── package.json
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+_The structure may evolve as the project grows._
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Development
 
-Any static assets, like images, can be placed in the `public/` directory.
+To run the project locally:
 
-## 🧞 Commands
+```bash
+npm install
+npm run dev
+```
 
-All commands are run from the root of the project, from a terminal:
+To build for production:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+```bash
+npm run build
+npm run preview
+```
 
-## 👀 Want to learn more?
+## Intellectual Property & Usage
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+© 2026 Riviru Manthilake. All rights reserved.
+
+This repository is publicly available for viewing and educational reference. However, **public availability does not mean permission to copy, reproduce, redistribute, modify, or use its contents in other projects.**
+
+Unless explicitly stated otherwise:
+
+- The source code, design, layouts, visual assets, graphics, and other original materials are my intellectual property.
+- Reusing, republishing, or adapting any part of this project requires my prior written permission.
+- You may explore the repository to learn from its implementation, but you may not present any of its contents as your own.
+- Third-party assets, libraries, and dependencies remain subject to their respective licenses.
+
+If you'd like to use something from this project, feel free to get in touch.
+
+## A Note
+
+This portfolio is an ongoing project. It will continue to evolve as I build, experiment, learn, and explore new ideas.
+
+---
+
+**Designed & developed by Riviru Manthilake.**
+
+[Website](https://rivirumanthilake.github.io) · [GitHub](https://github.com/RiviruManthilake) · [LinkedIn](https://www.linkedin.com/in/riviru-manthilake/)
