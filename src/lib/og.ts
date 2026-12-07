@@ -47,14 +47,14 @@ async function fromCover(file: Buffer, p: OgInput) {
 
 async function fromCard(p: OgInput) {
   const quote = !!p.quote;
-  const lines = wrap(p.title, quote ? 34 : 24, quote ? 5 : 3);
-  const size = quote ? 46 : 70, lh = quote ? 62 : 84, y0 = quote ? 250 : 260;
+  const lines = wrap(p.title, quote ? 36 : 24, quote ? 4 : 3);
+  const size = quote ? 46 : 70, lh = quote ? 56 : 84, y0 = quote ? 288 : 260;
   const body = lines.map((l, i) => `<text x="80" y="${y0 + i * lh}" font-family="sans-serif" font-size="${size}" font-weight="700" fill="#f5f5f4">${esc(l)}</text>`).join('');
   const inner = `
     <rect width="${W}" height="${H}" fill="#09090b"/>
     <circle cx="1060" cy="40" r="380" fill="url(#o1)"/><circle cx="80" cy="640" r="340" fill="url(#o2)"/>
-    <text x="80" y="130" font-family="sans-serif" font-size="26" font-weight="700" letter-spacing="5" fill="url(#gb)">${esc(p.label.toUpperCase())}</text>
-    ${quote ? `<text x="64" y="215" font-family="sans-serif" font-size="150" font-weight="700" fill="url(#gb)">“</text>` : ''}
+    <text x="80" y="${quote ? 100 : 130}" font-family="sans-serif" font-size="26" font-weight="700" letter-spacing="5" fill="url(#gb)">${esc(p.label.toUpperCase())}</text>
+    ${quote ? `<text x="72" y="240" font-family="sans-serif" font-size="130" font-weight="700" fill="url(#gb)">“</text>` : ''}
     ${body}
     ${p.foot ? `<text x="80" y="520" font-family="sans-serif" font-size="30" fill="#c9c9d1">${esc(p.foot)}</text>` : ''}
     ${brand('rivirumanthilake.github.io')}`;

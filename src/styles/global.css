@@ -530,3 +530,7 @@ html {
     transform: none !important;
   }
 }
+
+/* ghost buttons: one shared border */
+.btn.ghost { border-color: #ffffff63; }
+.btn.ghost:hover { border-color: var(--orange); }
