@@ -1,85 +1,91 @@
 ---
 const skills = [
-  "Frontend",
+  "Frontend Development",
   "UI/UX Design",
-  "Backend",
-  "APIs",
+  "Backend Development",
+  "Web Security",
+  "API Integration",
   "Python",
   "Neural Networks",
-  "Web Security",
   "AI Integration",
+  "Embedded Systems",
   "Graphic Design",
   "Video Editing",
   "Motion Graphics",
-  "Branding",
+  "Brand Identity",
+  "Cinematography",
 ];
 ---
+
 <section class="hero" id="hero">
-    <div class="orb a"></div>
-    <div class="orb b"></div>
-    <div class="orb follow"></div>
-    <div class="grid-bg"></div>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb follow"></div>
+  <div class="grid-bg"></div>
 
-    <!-- 3D scene is injected here by the script below -->
-    <div class="scene" id="scene" aria-hidden="true"></div>
-    <div class="avatar" id="avatar">
-      <img
-        src="/profile.png"
-        alt="Riviru Manthilake"
-        width="420"
-        height="420"
-        decoding="async"
-        fetchpriority="high"
-      />
-    </div>
+  <!-- 3D scene is injected here by the script below -->
+  <div class="scene" id="scene" aria-hidden="true"></div>
+  <div class="avatar" id="avatar">
+    <img
+      src="/profile.png"
+      alt="Riviru Manthilake"
+      width="420"
+      height="420"
+      decoding="async"
+      fetchpriority="high"
+    />
+  </div>
 
-    <div class="container content">
-      <p class="badge rise" style="--d:0.1s">
-        <i></i> <span id="lk-time">Hello from Sri Lanka</span>
-      </p>
-      <h1>
-        <span class="line">
+  <div class="container content">
+    <p class="badge rise" style="--d:0.1s">
+      <i></i> <span id="lk-time">In pursuit of what's possible</span>
+    </p>
+    <h1>
+      <span class="line">
+        <span style="--d:0.2s">
+          <b class="grad-text">Full-stack</b> developer
+        </span>
+      </span>
+      <span class="line">
+        <span style="--d:0.35s">
           <span style="--d:0.2s">
-            Full-stack <b class="grad-text">developer</b>
+            <b class="grad-text">Creative</b> at heart
           </span>
         </span>
-        <span class="line">
-          <span style="--d:0.35s">
-            &amp; <b class="grad-text">creative</b>
-          </span>
+      </span>
+    </h1>
+    <p class="sub rise" style="--d:0.55s">
+      Got something in mind? Maybe it's a website, a piece of software, a brand
+      identity, a graphic, or a video. I work across technology and creative
+      media, bringing ideas to life through code, design and everything in
+      between.
+    </p>
+    <div class="actions rise" style="--d:0.7s">
+      <a class="btn primary" href="/work/">
+        See my work →
+      </a>
+      <a class="btn ghost" href="/contact/">
+        Get in touch
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-cue" aria-hidden="true">
+    <span>Scroll</span>
+    <i></i>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      {[...skills, ...skills].map((s) => (
+        <span>
+          {s}
+          <em>✦</em>
         </span>
-      </h1>
-      <p class="sub rise" style="--d:0.55s">
-        Hey, I'm <strong>Riviru</strong>. I build websites and the systems
-        behind them, work with Python and neural networks, and design the
-        posters and videos that go around it all. Based in Sri Lanka.
-      </p>
-      <div class="actions rise" style="--d:0.7s">
-        <a class="btn primary" href="/work/">
-          See my work →
-        </a>
-        <a class="btn ghost" href="/contact/">
-          Get in touch
-        </a>
-      </div>
+      ))}
     </div>
-
-    <div class="scroll-cue" aria-hidden="true">
-      <span>Scroll</span>
-      <i></i>
-    </div>
-
-    <div class="marquee" aria-hidden="true">
-      <div class="track">
-        {[...skills, ...skills].map((s) => (
-          <span>
-            {s}
-            <em>✦</em>
-          </span>
-        ))}
-      </div>
-    </div>
-  </section>
+  </div>
+</section>
 
 <style>
   .hero {
@@ -490,9 +496,25 @@ const skills = [
     }
   }
   /* shown when 3D is off or fails: a calm gradient scene with the photo */
-  .scene.static { opacity: 1; background:
-    radial-gradient(38% 48% at 74% 50%, rgba(255, 90, 40, .26), transparent 70%),
-    radial-gradient(28% 36% at 88% 24%, rgba(255, 61, 46, .16), transparent 70%); }
-  .scene.static + .avatar { opacity: 1; left: auto; right: 14%; top: 30%; transform: none !important; }
-
+  .scene.static {
+    opacity: 1;
+    background:
+      radial-gradient(
+        38% 48% at 74% 50%,
+        rgba(255, 90, 40, 0.26),
+        transparent 70%
+      ),
+      radial-gradient(
+        28% 36% at 88% 24%,
+        rgba(255, 61, 46, 0.16),
+        transparent 70%
+      );
+  }
+  .scene.static + .avatar {
+    opacity: 1;
+    left: auto;
+    right: 14%;
+    top: 30%;
+    transform: none !important;
+  }
 </style>
