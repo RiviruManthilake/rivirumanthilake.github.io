@@ -478,16 +478,101 @@ figure span{position:absolute;left:6px;top:6px;background:var(--g);color:#140a05
 .bh button{font:inherit;color:var(--m);background:none;border:0;cursor:pointer;font-size:1.1rem}.bh button:hover{color:var(--t)}
 .crumbs{padding:.6rem 1.2rem 0;display:flex;gap:.3rem;flex-wrap:wrap;color:var(--m)}.crumbs button{background:none;border:0;color:var(--t);cursor:pointer;font:inherit}.crumbs button:hover{color:var(--o)}
 .tb{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.7rem 1.2rem}.tb span{color:var(--m);font-size:.85rem}
-.pg{padding:.2rem 1.2rem 1rem;overflow:auto;flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;align-content:start;min-height:220px}
-.tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--s);color:var(--t);cursor:pointer;display:grid;font:inherit;padding:0}
+.pg {
+    padding: .2rem 1.2rem 1rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: .6rem;
+    align-content: start;
+}
+.tile {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--s);
+    color: var(--t);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    font: inherit;
+    padding: .75rem;
+    text-align: center;
+}
+
+.tile.dir {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.tile small {
+    display: block;
+    width: 100%;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
 .tile:disabled{cursor:default;opacity:.55}.tile.sel{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}
-.tile small{position:absolute;left:0;right:0;bottom:0;padding:.25rem .4rem;background:rgba(0,0,0,.78);font-size:.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.tile small em{color:var(--o);font-style:normal}
-.tile.dir{place-items:center;align-content:center;font-size:2rem}.tile.dir small{position:static;background:none;font-size:.78rem;max-width:100%}
 .chk{position:absolute;right:6px;top:6px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--g);color:#140a05;font-size:.8rem}
 .bf{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;padding:.9rem 1.2rem;border-top:1px solid var(--line)}.bf .hint{margin:0 auto 0 0;max-width:46ch}
 .pad{padding:1.2rem}pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monospace,monospace;background:#0b0b0d;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:.8rem 0;max-height:300px;overflow:auto}
 #toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,160%);z-index:50;max-width:min(560px,92vw);padding:.7rem 1.2rem;border-radius:999px;background:#1a1a1e;border:1px solid var(--line);transition:transform .5s cubic-bezier(.22,1,.36,1)}
 #toast.show{transform:translate(-50%,0)}#toast.bad{border-color:var(--r)}
+/* File picker grid layout */
+.pg {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-auto-rows: 140px;
+    align-content: start;
+    align-items: stretch;
+    gap: .6rem;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.pg .tile {
+    width: 100%;
+    height: 140px;
+    min-height: 140px;
+    aspect-ratio: auto;
+    box-sizing: border-box;
+}
+
+.pg .tile.dir {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: .6rem;
+    padding: .75rem;
+    font-size: 2rem;
+}
+
+.pg .tile.dir small {
+    position: static;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    background: none;
+    font-size: .78rem;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 </style></head><body>
 <header><b class="brand">Content Studio</b>
 <nav id="tabs"><button data-act="tab" data-tab="work">New work</button><button data-act="tab" data-tab="moment">New award / moment</button><button data-act="tab" data-tab="testimonial">New testimonial</button><button data-act="tab" data-tab="list">Existing</button></nav>
