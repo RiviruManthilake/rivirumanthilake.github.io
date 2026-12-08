@@ -7,15 +7,15 @@ const work = defineCollection({
     title: z.string(),
     type: z.enum(['post', 'video', 'website', 'branding', 'other']),
     cover: z.string().optional(),            // thumbnail. Not needed when you give a folder
-    folder: z.string().optional(),           // e.g. "/work/kmn" = public/work/kmn. First image A-Z is the cover, the rest are the gallery
+    folder: z.string().optional(),           // e.g. "/work/kmn" = public/work/kmn. First image A-Z is the cover, the rest follow
     gallery: z.array(z.string()).optional(),
     date: z.coerce.date(),
     client: z.string().optional(),
     description: z.string(),
     skills: z.array(z.string()).default([]),
-    videoUrl: z.string().optional(),         // YouTube, Vimeo, Facebook, Google Drive, or a direct .mp4 link
-    videoRatio: z.string().optional(),       // optional shape of the video, e.g. "9/16" for reels. Default 16/9
-    sourceUrl: z.string().optional(),        // link to the original post: adds a "View original post" button
+    videoUrl: z.string().optional(),
+    videoRatio: z.string().optional(),
+    sourceUrl: z.string().optional(),
     liveUrl: z.string().optional(),
     featured: z.boolean().default(false),
   }).refine((d) => d.cover || d.folder, { message: 'Add a cover image or a folder' }),
@@ -42,10 +42,11 @@ const moments = defineCollection({
     category: z.string().default('Moment'),
     event: z.string().optional(),
     date: z.coerce.date(),
-    images: z.array(z.string()).min(1),
+    images: z.array(z.string()).optional(),  // a list of images, or...
+    folder: z.string().optional(),           // ...a folder (first image A-Z is the cover)
     caption: z.string().default(''),
     draft: z.boolean().default(false),
-  }),
+  }).refine((d) => d.folder || d.images?.length, { message: 'Add images or a folder' }),
 });
 
 export const collections = { work, testimonials, moments };

@@ -148,7 +148,7 @@ import Icon from './Icon.astro';
   function openItem(w: any, direct: boolean) {
     work = w;
     const emb = w.videoUrl ? toEmbed(w.videoUrl, w.videoRatio) : null;
-    media = [...(emb ? [emb] : []), ...w.images.map((src: string) => ({ kind: 'img' as const, src }))];
+    media = [...(emb ? [emb] : []), ...w.images.map((src: string) => ({ kind: (/\.(mp4|m4v|webm|mov|ogv)$/i.test(src) ? 'file' : 'img') as 'file' | 'img', src }))];
     $('v-type').textContent = w.type;
     $('v-title').textContent = w.title;
     $('v-desc').textContent = w.description;
