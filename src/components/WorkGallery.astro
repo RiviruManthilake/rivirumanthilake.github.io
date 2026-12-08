@@ -7,12 +7,15 @@ const PAGE_SIZE = 24; // works per page
 const items = (await getCollection("work"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .map(toWork);
+const KNOWN: Record<string, string> = { post: "Posts", video: "Videos", website: "Websites", branding: "Branding" };
+const order = Object.keys(KNOWN);
+const rank = (t: string) => (order.includes(t) ? order.indexOf(t) : 99);
+const kinds = [...new Set(items.map((w) => w.type))]
+  .filter((t) => t !== "other")
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 const filters = [
   { key: "all", label: "All" },
-  { key: "post", label: "Posts" },
-  { key: "video", label: "Videos" },
-  { key: "website", label: "Websites" },
-  { key: "branding", label: "Branding" },
+  ...kinds.map((t) => ({ key: t, label: KNOWN[t] ?? t[0].toUpperCase() + t.slice(1) })),
 ];
 ---
 

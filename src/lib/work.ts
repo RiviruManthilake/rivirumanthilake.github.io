@@ -20,7 +20,7 @@ export function toMoment(e: CollectionEntry<'moments'>): Work {
   return {
     id: e.id, slug: e.id, url: `/moments/${e.id}/`, title: d.title, type: d.category, description: d.caption,
     client: d.event ?? '', clientLabel: 'Event', date: iso(d.date), skills: [],
-    images: workImages({ title: d.title, cover: d.images?.[0], gallery: d.images?.slice(1), folder: d.folder }), videoUrl: '', videoRatio: '', sourceUrl: '', liveUrl: '',
+    images: workImages({ title: d.title, cover: d.cover ?? d.images?.[0], gallery: d.images?.slice(1), folder: d.folder }), videoUrl: '', videoRatio: '', sourceUrl: '', liveUrl: '',
     parent: '/recognition/', parentTitle: 'Recognition • Riviru Manthilake',
   };
 }

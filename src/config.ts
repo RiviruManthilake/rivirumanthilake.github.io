@@ -112,6 +112,7 @@ export const SKILLS = [
     title: "Design and media",
     items: [
       "Graphic design",
+      "Logo design",
       "Video editing",
       "Cinematography",
       "Creative direction",

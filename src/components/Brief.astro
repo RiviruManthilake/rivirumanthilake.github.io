@@ -37,30 +37,121 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
     </div>
 
     <div class="scroll">
-<form id="brief-form" novalidate autocomplete="off">
-      <p class="eyebrow" id="brief-step"></p>
-      <p class="note">Everything is required unless it says optional.</p>
+      <form id="brief-form" novalidate autocomplete="off">
+        <p class="eyebrow" id="brief-step"></p>
+        <p class="note">Everything is required unless it says optional.</p>
 
-      <section data-step>
-        <h2 id="brief-title">Let's start with you</h2>
-        <p class="hint">Who am I speaking with?</p>
-        <div class="chips">
-          {roles.map((r) => (
-            <button
-              type="button"
-              class="chip"
-              data-group="role"
-              aria-pressed="false"
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-        <div class="row">
+        <section data-step>
+          <h2 id="brief-title">Let's start with you</h2>
+          <p class="hint">Who am I speaking with?</p>
+          <div class="chips">
+            {roles.map((r) => (
+              <button
+                type="button"
+                class="chip"
+                data-group="role"
+                aria-pressed="false"
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <div class="row">
+            <label>
+              Your name
+              <input
+                name="visitor_name"
+                autocomplete="off"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+              />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" autocomplete="email" />
+            </label>
+          </div>
+        </section>
+
+        <section data-step hidden>
+          <h2>What do you need?</h2>
+          <p class="hint">Pick everything that applies.</p>
+          <div class="chips">
+            {needs.map((r) => (
+              <button
+                type="button"
+                class="chip"
+                data-group="needs"
+                data-multi
+                aria-pressed="false"
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section data-step hidden>
+          <h2>Tell me about it</h2>
+          <p class="hint">
+            What are you trying to achieve? Ideas, opinions and references are
+            all welcome.
+          </p>
           <label>
-            Your name
+            Your idea
+            <textarea
+              name="details"
+              rows="5"
+              placeholder="The more context, the better I can help."
+            ></textarea>
+          </label>
+          <label>
+            Link to references or existing work (optional)
             <input
-              name="visitor_name"
+              name="link"
+              type="url"
+              placeholder="https://"
+              autocomplete="off"
+            />
+          </label>
+        </section>
+
+        <section data-step hidden>
+          <h2>Almost done</h2>
+          <p class="q">When do you need it?</p>
+          <div class="chips">
+            {times.map((r) => (
+              <button
+                type="button"
+                class="chip"
+                data-group="timeline"
+                aria-pressed="false"
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <p class="q">Best way to reach you</p>
+          <div class="chips">
+            {contacts.map((r) => (
+              <button
+                type="button"
+                class="chip"
+                data-group="contact_method"
+                aria-pressed="false"
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <label>
+            Phone or WhatsApp number (needed for WhatsApp or a call, otherwise
+            optional)
+            <input
+              name="phone"
+              type="tel"
               autocomplete="off"
               data-lpignore="true"
               data-1p-ignore="true"
@@ -68,132 +159,41 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
               data-form-type="other"
             />
           </label>
-          <label>
-            Email
-            <input name="email" type="email" autocomplete="email" />
-          </label>
-        </div>
-      </section>
+        </section>
 
-      <section data-step hidden>
-        <h2>What do you need?</h2>
-        <p class="hint">Pick everything that applies.</p>
-        <div class="chips">
-          {needs.map((r) => (
-            <button
-              type="button"
-              class="chip"
-              data-group="needs"
-              data-multi
-              aria-pressed="false"
-            >
-              {r}
-            </button>
-          ))}
+        <input
+          class="trap"
+          type="text"
+          name="_gotcha"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+        />
+        <p class="err" id="brief-err" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" class="btn ghost" data-back hidden>
+            Back
+          </button>
+          <button type="button" class="btn primary" data-next>
+            Continue →
+          </button>
+          <button type="submit" class="btn primary" data-send hidden>
+            Send brief →
+          </button>
         </div>
-      </section>
+      </form>
 
-      <section data-step hidden>
-        <h2>Tell me about it</h2>
-        <p class="hint">
-          What are you trying to achieve? Ideas, opinions and references are all
-          welcome.
-        </p>
-        <label>
-          Your idea
-          <textarea
-            name="details"
-            rows="5"
-            placeholder="The more context, the better I can help."
-          ></textarea>
-        </label>
-        <label>
-          Link to references or existing work (optional)
-          <input
-            name="link"
-            type="url"
-            placeholder="https://"
-            autocomplete="off"
-          />
-        </label>
-      </section>
-
-      <section data-step hidden>
-        <h2>Almost done</h2>
-        <p class="q">When do you need it?</p>
-        <div class="chips">
-          {times.map((r) => (
-            <button
-              type="button"
-              class="chip"
-              data-group="timeline"
-              aria-pressed="false"
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-        <p class="q">Best way to reach you</p>
-        <div class="chips">
-          {contacts.map((r) => (
-            <button
-              type="button"
-              class="chip"
-              data-group="contact_method"
-              aria-pressed="false"
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-        <label>
-          Phone or WhatsApp number (needed for WhatsApp or a call, otherwise
-          optional)
-          <input
-            name="phone"
-            type="tel"
-            autocomplete="off"
-            data-lpignore="true"
-            data-1p-ignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-          />
-        </label>
-      </section>
-
-      <input
-        class="trap"
-        type="text"
-        name="_gotcha"
-        tabindex="-1"
-        autocomplete="off"
-        aria-hidden="true"
-      />
-      <p class="err" id="brief-err" role="alert" hidden></p>
-      <div class="actions">
-        <button type="button" class="btn ghost" data-back hidden>
-          Back
-        </button>
-        <button type="button" class="btn primary" data-next>
-          Continue →
-        </button>
-        <button type="submit" class="btn primary" data-send hidden>
-          Send brief →
+      <div class="done" hidden>
+        <span class="tick">
+          <Icon name="check" size={28} />
+        </span>
+        <h2>Thank you!</h2>
+        <p id="done-msg"></p>
+        <button type="button" class="btn ghost" data-close>
+          Close
         </button>
       </div>
-    </form>
-
-    <div class="done" hidden>
-      <span class="tick">
-        <Icon name="check" size={28} />
-      </span>
-      <h2>Thank you!</h2>
-      <p id="done-msg"></p>
-      <button type="button" class="btn ghost" data-close>
-        Close
-      </button>
     </div>
-  </div>
   </div>
 </dialog>
 
@@ -461,11 +461,21 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
   }
 </style>
 
-
 <style>
-  .shell { overflow: hidden !important; padding: 0 !important; display: flex; flex-direction: column; }
-  .scroll { overflow: auto; min-height: 0; padding: 2.4rem clamp(1.3rem, 4vw, 2.4rem) 2rem; }
-  .scroll::-webkit-scrollbar-track { margin: 18px 0; }
+  .shell {
+    overflow: hidden !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+  }
+  .scroll {
+    overflow: auto;
+    min-height: 0;
+    padding: 2.4rem clamp(1.3rem, 4vw, 2.4rem) 2rem;
+  }
+  .scroll::-webkit-scrollbar-track {
+    margin: 18px 0;
+  }
 </style>
 <script>
   import { wireDialog, openDialog } from "../lib/dialog";
@@ -568,14 +578,24 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
     const m = check();
     if (m) return fail(m);
 
+    const trap = val("_gotcha");
+    const pick = (g: string) => (sel[g] || []).join(", ");
+    // the order below is the order of the email you receive: you first, then the project
+    const ordered: [string, string][] = [
+      ["name", val("visitor_name")],
+      ["email", val("email")],
+      ["phone", val("phone")],
+      ["contact_method", pick("contact_method")],
+      ["role", pick("role")],
+      ["needs", pick("needs")],
+      ["timeline", pick("timeline")],
+      ["details", val("details")],
+      ["link", val("link")],
+    ];
     const data: Record<string, string> = {};
-    new FormData(form).forEach((v, k) => (data[k] = String(v)));
-    Object.entries(sel).forEach(([k, v]) => (data[k] = v.join(", ")));
-    data.name = data.visitor_name;
-    delete data.visitor_name; // the input has an odd name so password managers leave it alone
-    if (data._gotcha) return finish(data); // bot trap
-    delete data._gotcha;
-    data._subject = `New Project Inquiry —  ${data.name}`;
+    ordered.forEach(([k, v]) => { if (v) data[k] = v; });
+    if (trap) return finish(data); // bot trap
+    data._subject = `New Project Inquiry — ${data.name}`;
 
     const endpoint = dlg.dataset.endpoint || "",
       email = dlg.dataset.email || "";
@@ -622,18 +642,7 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
       history.replaceState(null, "", location.pathname + location.search);
     }
 
-    sent = false;
-    if (!sent) return;
-    sent = false;
-    form.reset();
-    Object.keys(sel).forEach((k) => delete sel[k]);
-    dlg
-      .querySelectorAll(".chip")
-      .forEach((c) => c.setAttribute("aria-pressed", "false"));
-    form.hidden = false;
-    done.hidden = true;
-    show(0);
-  });
+    });
 
   document.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest("[data-brief]");
@@ -650,15 +659,24 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
   function resetAll() {
     sent = false;
     form.reset();
-    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((el) => { el.value = ''; });
+    form
+      .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        "input, textarea",
+      )
+      .forEach((el) => {
+        el.value = "";
+      });
     Object.keys(sel).forEach((k) => delete sel[k]);
-    dlg.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    dlg
+      .querySelectorAll(".chip")
+      .forEach((c) => c.setAttribute("aria-pressed", "false"));
     err.hidden = true;
     form.hidden = false;
     done.hidden = true;
-    send.disabled = false; send.textContent = 'Send brief →';
-    (dlg.querySelector('.shell') as HTMLElement).scrollTop = 0;
+    send.disabled = false;
+    send.textContent = "Send brief →";
+    (dlg.querySelector(".shell") as HTMLElement).scrollTop = 0;
     show(0);
   }
-  dlg.addEventListener('close', resetAll);
+  dlg.addEventListener("close", resetAll);
 </script>

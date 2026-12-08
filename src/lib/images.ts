@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const IMG = /\.(avif|webp|jpe?g|png|gif|svg)$/i;
 const VID = /\.(mp4|m4v|webm|mov|ogv)$/i;
+const same = (a: string, b: string) => { try { return decodeURIComponent(a) === decodeURIComponent(b); } catch { return a === b; } };
 
 // Returns every file for an item: [cover, ...rest]. With a `folder`, files come from public/<folder>, sorted A-Z.
 // The cover is the first IMAGE. Videos are slides after it, in A-Z order.
@@ -27,7 +28,7 @@ export function workImages(d: { title: string; cover?: string; gallery?: string[
 
   const first = d.cover ?? files.find((f) => IMG.test(f));
   if (!first) throw new Error(`"${d.title}": the folder "${d.folder}" needs at least one image to use as the thumbnail.`);
-  const list = [first, ...files.filter((f) => f !== first)];
+  const list = [first, ...files.filter((f) => !same(f, first))];
   extra.forEach((g) => { if (!list.includes(g)) list.push(g); });
   return list;
 }

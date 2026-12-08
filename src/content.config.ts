@@ -5,7 +5,7 @@ const work = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/work' }),
   schema: z.object({
     title: z.string(),
-    type: z.enum(['post', 'video', 'website', 'branding', 'other']),
+    type: z.string().min(1),
     cover: z.string().optional(),            // thumbnail. Not needed when you give a folder
     folder: z.string().optional(),           // e.g. "/work/kmn" = public/work/kmn. First image A-Z is the cover, the rest follow
     gallery: z.array(z.string()).optional(),
@@ -44,6 +44,7 @@ const moments = defineCollection({
     date: z.coerce.date(),
     images: z.array(z.string()).optional(),  // a list of images, or...
     folder: z.string().optional(),           // ...a folder (first image A-Z is the cover)
+    cover: z.string().optional(), // optional: which image of the folder is the thumbnail
     caption: z.string().default(''),
     draft: z.boolean().default(false),
   }).refine((d) => d.folder || d.images?.length, { message: 'Add images or a folder' }),

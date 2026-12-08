@@ -18,7 +18,7 @@ export const GET = async () => {
     ...moments.map((e) => ({
       k: 'moment', t: e.data.title, s: [e.data.category, e.data.event].filter(Boolean).join(' · '),
       x: [e.data.caption, e.data.event, e.data.category, e.data.date.getFullYear()].filter(Boolean).join(' '),
-      u: `/moments/${e.id}/`, i: workImages({ title: e.data.title, cover: e.data.images?.[0], gallery: e.data.images?.slice(1), folder: e.data.folder })[0],
+      u: `/moments/${e.id}/`, i: workImages({ title: e.data.title, cover: e.data.cover ?? e.data.images?.[0], gallery: e.data.images?.slice(1), folder: e.data.folder })[0],
     })),
     ...tests.map((e) => ({
       k: 'testimonial', t: e.data.name, s: [e.data.role, e.data.org].filter(Boolean).join(', '),
