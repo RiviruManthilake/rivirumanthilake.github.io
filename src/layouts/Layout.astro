@@ -80,6 +80,19 @@ const schema = {
     },
   ],
 };
+// structured data: Person on every page, WebSite (the name search engines show) on the home page only
+const isHome = Astro.url.pathname === '/';
+const finalSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    ...schema['@graph'].filter((n: any) => n['@type'] === 'Person'),
+    ...(isHome ? [{
+      '@type': 'WebSite', '@id': SITE.url + '/#website', url: SITE.url + '/',
+      name: SITE.name, alternateName: [SITE.name + ' Portfolio', 'Riviru'],
+      inLanguage: 'en', publisher: { '@id': SITE.url + '/#person' },
+    }] : []),
+  ],
+};
 ---
 
 <!doctype html>
@@ -101,7 +114,13 @@ const schema = {
     />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap.xml" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="application-name" content={SITE.name} />
+    <meta name="apple-mobile-web-app-title" content={SITE.name} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
@@ -126,7 +145,7 @@ const schema = {
       content="A62H8ep9_Kmn_z0AktPbaWMFELiL3ZgWS8QGDQ_EP64"
     />
 
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(finalSchema)} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -534,3 +534,5 @@ html {
 /* ghost buttons: one shared border */
 .btn.ghost { border-color: #ffffff63; }
 .btn.ghost:hover { border-color: var(--orange); }
+
+html { scrollbar-gutter: stable; }
