@@ -551,7 +551,7 @@ figure span{position:absolute;left:6px;top:6px;background:var(--g);color:#140a05
 #toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,160%);z-index:50;max-width:min(560px,92vw);padding:.7rem 1.2rem;border-radius:999px;background:#1a1a1e;border:1px solid var(--line);transition:transform .5s cubic-bezier(.22,1,.36,1)}
 #toast.show{transform:translate(-50%,0)}#toast.bad{border-color:var(--r)}
 /* File picker grid layout */
-.p{display: grid;grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));grid-auto-rows: 140px;align-content: start;align-items: stretch;gap: .6rem;min-height: 0;overflow-y: auto;overflow-x: hidden;}
+.p{align-content: start;align-items: stretch;gap: .6rem;min-height: 0;overflow-y: auto;overflow-x: hidden;}
 .pg .tile {width: 100%;height: 140px;min-height: 140px;aspect-ratio: auto;box-sizing: border-box;}
 .pg .tile.dir {display: flex;flex-direction: column;justify-content: center;align-items: center;gap: .6rem;padding: .75rem;font-size: 2rem;}
 .pg .tile.dir small {position: static;display: block;width: 100%;max-width: 100%;padding: 0;background: none;font-size: .78rem;line-height: 1.35;text-align: center;white-space: normal;overflow-wrap: anywhere;}
