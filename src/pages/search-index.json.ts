@@ -1,4 +1,5 @@
 import { SECTIONS, TIMELINE, SKILLS, LEARNING } from '../config';
+import { workImages } from '../lib/images';
 import { allWork, allMoments, allTestimonials } from '../lib/content';
 
 const time = (d?: Date) => (d ? d.valueOf() : 0);
@@ -12,7 +13,7 @@ export const GET = async () => {
     ...work.map((e) => ({
       k: 'work', t: e.data.title, s: [e.data.type, e.data.client].filter(Boolean).join(' · '),
       x: [e.data.description, e.data.skills.join(' '), e.data.client, e.data.type, e.data.date.getFullYear()].filter(Boolean).join(' '),
-      u: `/work/${e.id}/`, i: e.data.cover,
+      u: `/work/${e.id}/`, i: workImages(e.data)[0],
     })),
     ...moments.map((e) => ({
       k: 'moment', t: e.data.title, s: [e.data.category, e.data.event].filter(Boolean).join(' · '),

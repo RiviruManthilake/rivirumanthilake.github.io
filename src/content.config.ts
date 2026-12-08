@@ -6,7 +6,8 @@ const work = defineCollection({
   schema: z.object({
     title: z.string(),
     type: z.enum(['post', 'video', 'website', 'branding', 'other']),
-    cover: z.string(),                       // thumbnail shown in the grid (a screenshot of the video works)
+    cover: z.string().optional(),            // thumbnail. Not needed when you give a folder
+    folder: z.string().optional(),           // e.g. "/work/kmn" = public/work/kmn. First image A-Z is the cover, the rest are the gallery
     gallery: z.array(z.string()).optional(),
     date: z.coerce.date(),
     client: z.string().optional(),
@@ -17,7 +18,7 @@ const work = defineCollection({
     sourceUrl: z.string().optional(),        // link to the original post: adds a "View original post" button
     liveUrl: z.string().optional(),
     featured: z.boolean().default(false),
-  }),
+  }).refine((d) => d.cover || d.folder, { message: 'Add a cover image or a folder' }),
 });
 
 // draft: true items show in `npm run dev` but are hidden on the live site
