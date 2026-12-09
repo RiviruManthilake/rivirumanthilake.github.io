@@ -1,0 +1,17 @@
+---
+import { SITE } from '../config';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href={`${SITE.url}/about/`} />
+    <meta http-equiv="refresh" content="0;url=/about/#connect" />
+    <style is:inline>html { background: #09090b; }</style>
+    <script is:inline>location.replace('/about/#connect');</script>
+  </head>
+  <body></body>
+</html>

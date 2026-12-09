@@ -45,10 +45,14 @@
     if (!l || !l.classList.contains('show')) return;
     setTimeout(() => l.classList.remove('show'), Math.max(0, 450 - (Date.now() - shownAt)));   // never flashes for less than 450ms
   }
-  document.addEventListener('astro:before-preparation', () => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => { loader()?.classList.add('show'); shownAt = Date.now(); }, 160);   // only appears if loading takes longer than 160ms
-    failsafe = window.setTimeout(hide, 12000);
+  document.addEventListener('astro:before-preparation', (e: any) => {
+    clearTimeout(timer); clearTimeout(failsafe);
+    if (e.from && e.to && e.from.pathname === e.to.pathname) return;   // same page (a # link): nothing to wait for
+    const delay = e.navigationType === 'traverse' ? 500 : 160;         // Back/Forward gets longer before the loader appears
+    timer = window.setTimeout(() => { loader()?.classList.add('show'); shownAt = Date.now(); }, delay);
+    failsafe = window.setTimeout(hide, 5000);
   });
+  document.addEventListener('astro:after-swap', hide);
   document.addEventListener('astro:page-load', hide);
+  window.addEventListener('pageshow', hide);
 </script>

@@ -743,10 +743,7 @@ async function initScene() {
     mug.add(
       mesh(
         new THREE.CylinderGeometry(0.26, 0.26, 0.02, 36),
-        new THREE.MeshStandardMaterial({ color: 0xc9772d, roughness: 0.4 }),
-        0,
-        0.49,
-        0,
+        new THREE.MeshStandardMaterial({ color: 0xc9772d, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0, 0.508, 0,
       ),
     );
     const handle = mesh(
@@ -1272,7 +1269,7 @@ async function initScene() {
       near: 1,
       far: 30,
     });
-    key.shadow.bias = -0.0004;
+    key.shadow.bias = -0.0004; key.shadow.normalBias = 0.04;
     key.shadow.radius = 4;
     scene.add(key);
     const l1 = new THREE.PointLight(0xff2e1f, 45, 0);

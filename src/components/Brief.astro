@@ -7,6 +7,7 @@ const needs = [
   "Backend or API",
   "AI or automation",
   "Graphic design",
+  "Logo design",
   "Video editing",
   "Branding",
   "Something else",
@@ -593,7 +594,9 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
       ["link", val("link")],
     ];
     const data: Record<string, string> = {};
-    ordered.forEach(([k, v]) => { if (v) data[k] = v; });
+    ordered.forEach(([k, v]) => {
+      if (v) data[k] = v;
+    });
     if (trap) return finish(data); // bot trap
     data._subject = `New Project Inquiry — ${data.name}`;
 
@@ -641,8 +644,7 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
     if (location.hash === "#brief") {
       history.replaceState(null, "", location.pathname + location.search);
     }
-
-    });
+  });
 
   document.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest("[data-brief]");
