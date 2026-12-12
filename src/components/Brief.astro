@@ -624,6 +624,12 @@ const contacts = ["Email", "WhatsApp", "Phone call"];
         if (!r.ok) throw new Error("bad response");
       }
       finish(data);
+      document.dispatchEvent(new CustomEvent('site:event', {
+        detail: {
+          path: 'brief-sent',
+          title: 'Project form sent'
+        }
+      }));
     } catch {
       fail(`Something went wrong. Please try again, or email me at ${email}.`);
     } finally {

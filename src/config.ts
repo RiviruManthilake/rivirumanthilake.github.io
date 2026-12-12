@@ -139,3 +139,7 @@ export const LEARNING = [
 
 // Switch whole sections on or off
 export const SECTIONS = { recognition: true };
+
+
+// Visit counter (GoatCounter)
+export const ANALYTICS = { goatcounter: 'riviru' };

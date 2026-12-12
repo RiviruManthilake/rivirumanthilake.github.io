@@ -1,0 +1,68 @@
+---
+---
+<script>
+  import { ANALYTICS } from '../config';
+
+  // GoatCounter: only runs on the live website.
+  const code = ANALYTICS.goatcounter;
+  const w = window as any;
+
+  if (
+    code &&
+    import.meta.env.PROD &&
+    window.location.hostname === 'rivirumanthilake.github.io'
+  ) {
+    const endpoint = `https://${code}.goatcounter.com/count`;
+    w.goatcounter = { no_onload: true, endpoint };
+
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = endpoint;
+    s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
+    document.head.append(s);
+
+    const queue: (() => void)[] = [];
+    const run = (fn: () => void) =>
+      typeof w.goatcounter?.count === 'function' ? fn() : queue.push(fn);
+
+    s.addEventListener('load', () => queue.splice(0).forEach((f) => f()));
+
+    let last = '';
+    const pageview = () => {
+      const path = location.pathname;
+      if (path === last) return;
+      last = path;
+      run(() => w.goatcounter.count({ path, title: document.title }));
+    };
+
+    const track = (path: string, title: string) =>
+      run(() => w.goatcounter.count({ path, title, event: true }));
+
+    document.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const card = t.closest<HTMLElement>('[data-work]');
+
+      if (card?.dataset.work) {
+        try {
+          const x = JSON.parse(card.dataset.work);
+          track('opened/' + x.slug, x.title);
+        } catch {}
+      }
+
+      if (t.closest('[data-brief]'))
+        track('brief-opened', 'Project form opened');
+
+      if (t.closest('[data-share]'))
+        track('share-clicked', 'Share clicked');
+    });
+
+    document.addEventListener('site:event', (e) => {
+      const d = (e as CustomEvent).detail;
+      track(d.path, d.title || d.path);
+    });
+
+    document.addEventListener('astro:page-load', pageview);
+    pageview();
+  }
+</script>
