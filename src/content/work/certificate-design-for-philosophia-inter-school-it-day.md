@@ -1,6 +1,6 @@
 ---
 title: "Certificate Design for Philosophia Inter-school IT Day"
-type: "certificate design"
+type: "certificate"
 folder: "/work/Philosophia Certificate Design"
 date: 2024-09-11
 client: "Kingswood College IT Society"
