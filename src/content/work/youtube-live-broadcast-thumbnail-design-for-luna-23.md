@@ -1,6 +1,6 @@
 ---
 title: "YouTube Live Broadcast Thumbnail Design for Luna'23"
-type: "graphic"
+type: "graphics"
 folder: "/work/Luna'23 Broadcast Thumbnail"
 date: 2023-10-12
 client: "Kingswood Media Network"

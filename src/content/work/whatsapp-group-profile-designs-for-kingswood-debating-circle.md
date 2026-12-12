@@ -1,6 +1,6 @@
 ---
 title: "WhatsApp Group Profile Designs for Kingswood Debating Circle"
-type: "graphic"
+type: "graphics"
 folder: "/work/Kingswood Debating Circle Profile Photo"
 date: 2025-01-04
 client: "Kingswood Debating Circle"

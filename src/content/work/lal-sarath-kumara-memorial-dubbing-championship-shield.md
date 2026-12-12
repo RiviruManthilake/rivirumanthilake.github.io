@@ -1,6 +1,6 @@
 ---
 title: "Lal Sarath Kumara Memorial Dubbing Championship Shield Design"
-type: "graphic"
+type: "graphics"
 folder: "/work/Lal Sarath Kumara Memorial Shield"
 date: 2024-04-02
 client: "Kingswood Media Network"

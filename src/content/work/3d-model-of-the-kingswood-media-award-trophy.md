@@ -1,6 +1,6 @@
 ---
 title: "3D Model of the Kingswood Media Award Trophy"
-type: "3d"
+type: "3D"
 folder: "/work/Kingswood Media Awards 3D Design"
 date: 2024-07-12
 client: "Kingswood Media Network"

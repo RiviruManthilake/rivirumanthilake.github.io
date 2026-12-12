@@ -1,6 +1,6 @@
 ---
 title: "Logo Design for Kingswood Student Parliament"
-type: "logo"
+type: "logos"
 folder: "/work/Student Parliment Logo"
 date: 2024-08-10
 client: "Kingswood Student Parliment"

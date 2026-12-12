@@ -1,6 +1,6 @@
 ---
 title: "YouTube Music Performance Thumbnail Designs for Luna'24"
-type: "graphic"
+type: "graphics"
 cover: "/work/Luna'24 Broadcast Thumbnail/Music Item Thumbnail.avif"
 date: 2024-09-05
 client: "Kingswood Media Network"
