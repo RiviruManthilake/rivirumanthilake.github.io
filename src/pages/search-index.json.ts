@@ -12,7 +12,7 @@ export const GET = async () => {
   const items: any[] = [
     ...work.map((e) => ({
       k: 'work', t: e.data.title, s: [e.data.type, e.data.client].filter(Boolean).join(' · '),
-      x: [e.data.description, e.data.skills.join(' '), e.data.client, e.data.type, e.data.date.getFullYear()].filter(Boolean).join(' '),
+      x: [e.data.description, e.data.skills.join(' '), e.data.client, e.data.collab, e.data.type, e.data.date.getFullYear()].filter(Boolean).join(' '),
       u: `/work/${e.id}/`, i: workImages(e.data)[0],
     })),
     ...moments.map((e) => ({

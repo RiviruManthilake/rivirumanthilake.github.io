@@ -22,7 +22,7 @@ URL = re.compile(r'^https?://\S+$')
 mimetypes.add_type('image/avif', '.avif')
 
 FIELDS = {
-    'work': [('title', 's'), ('type', 's'), ('cover', 's'), ('folder', 's'), ('gallery', 'a'), ('date', 'd'), ('client', 's'),
+    'work': [('title', 's'), ('type', 's'), ('cover', 's'), ('folder', 's'), ('gallery', 'a'), ('date', 'd'), ('client', 's'), ('collab', 's'), ('collabUrl', 's'),
              ('description', 's'), ('skills', 'a'), ('videoUrl', 's'), ('videoRatio', 's'), ('sourceUrl', 's'), ('liveUrl', 's'), ('featured', 'b')],
     'moment': [('title', 's'), ('category', 's'), ('event', 's'), ('date', 'd'), ('images', 'a'), ('folder', 's'), ('cover', 's'), ('caption', 's'), ('draft', 'b')],
     'testimonial': [('name', 's'), ('role', 's'), ('org', 's'), ('quote', 's'), ('photo', 's'), ('date', 'd'), ('draft', 'b')],
@@ -230,6 +230,9 @@ def validate(kind, d, slug, editing):
             e.append('Type may only use letters, numbers, spaces and hyphens (up to 31 characters).')
         check_media(kind, d, e)
         url('videoUrl', 'Video link'); url('sourceUrl', 'Original post link'); url('liveUrl', 'Live website link')
+        url('collabUrl', 'Collaborator link')
+        if d.get('collabUrl') and not d.get('collab'):
+            e.append("Add the collaborator's name, or remove their link.")
         if d['videoRatio'] and not re.fullmatch(r'\d+/\d+', d['videoRatio']):
             e.append('Video shape is invalid.')
         if d['type'] == 'video' and not d['videoUrl'] and not has_video(d):
@@ -623,6 +626,7 @@ function formHTML(){const k=S.kind,d=S.d,ed=S.editing;
  if(k==='work'){
   h+=fld('Title',inp('title',{ph:'e.g. Kingswood Media Network website'}),'',1);
   h+=`<div class="grid3">`+fld('Type',typeUI(),'',1)+fld('Date',inp('date',{t:'date'}),'',1)+fld('Client',inp('client'),'Optional.')+`</div>`;
+  h+=`<div class="grid2">`+fld('In collaboration with',inp('collab',{ph:'e.g. Dahama Bandara'}),'Optional. Shown on the work with a small collaboration icon.')+fld('Their link',inp('collabUrl',{ph:'https://…'}),'Optional. Their Instagram, portfolio or LinkedIn. Opens in a new tab.')+`</div>`;
   h+=fld('Description',area('description','One or two sentences about the work and what you did.'),'',1);
   h+=fld('Skills and tools',`<div class="tagbox"><span id="chips"></span><input id="tagin" placeholder="Type a skill, press Enter"></div>`,'Optional. Shown as small tags.');
   h+=mediaHTML();

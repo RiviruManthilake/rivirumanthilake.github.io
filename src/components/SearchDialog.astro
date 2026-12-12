@@ -83,15 +83,14 @@
       const a = el('a', 'btn ghost', 'Ask me directly'); a.href = '#brief'; a.setAttribute('data-brief', '');
       box.append(a); list.append(box); return;
     }
-    let thumbs = 0;   // thumbnails only for the first few rows, to keep it light
-    for (const g of GROUPS) {
+        for (const g of GROUPS) {
       const part = items.filter((i) => i.k === g.k).slice(0, 6);
       if (!part.length) continue;
       list.append(el('p', 'group', q ? g.label : g.empty));
       for (const it of part) {
         const a = el('a', 'row'); a.href = it.u; a.setAttribute('role', 'option');
         if (it.a === 'brief') a.setAttribute('data-brief', '');
-        if (it.i && thumbs < 5) { thumbs++; const im = el('img'); im.src = it.i; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; a.append(im); }
+        if (it.i) { const im = el('img'); im.src = it.i; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; a.append(im); }
         else a.append(el('span', 'th', it.k === 'testimonial' ? '“' : it.k === 'page' ? '→' : '•'));
         const t = el('span', 'txt'); t.append(el('b', '', it.t)); if (it.s) t.append(el('em', '', it.s));
         a.append(t); list.append(a); rows.push(a);

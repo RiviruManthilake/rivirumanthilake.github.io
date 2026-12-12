@@ -17,6 +17,10 @@ import Icon from './Icon.astro';
         <h2 id="v-title"></h2>
         <p class="desc" id="v-desc"></p>
         <dl class="meta" id="v-meta"></dl>
+        <p class="collab" id="v-collab" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span id="v-collab-txt"></span>
+        </p>
         <div class="tags" id="v-skills"></div>
         <div class="links" id="v-links"></div>
       </aside>
@@ -62,6 +66,12 @@ import Icon from './Icon.astro';
     .stage { height: min(56dvh, 520px); }
     .info { max-height: none; overflow: visible; padding: 1.6rem 1.3rem 2rem; }
   }
+
+  .collab { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .92rem; }
+  .collab svg { flex: none; }
+  .collab :global(a), .collab :global(b) { color: var(--text); font-weight: 600; }
+  .collab :global(a) { border-bottom: 1px solid #ffffff63; transition: border-color .3s; }
+  .collab :global(a:hover) { border-color: var(--orange); }
 </style>
 
 <script>
@@ -156,6 +166,15 @@ import Icon from './Icon.astro';
     const row = (k: string, v: string) => { if (v) { meta.appendChild(mk('dt', '', k)); meta.appendChild(mk('dd', '', v)); } };
     row(w.clientLabel || 'Client', w.client);
     row('Date', new Date(w.date).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+    const cb = $('v-collab'), ct = $('v-collab-txt');
+    ct.textContent = ''; cb.hidden = !w.collab;
+    if (w.collab) {
+      ct.append('In collaboration with ');
+      if (/^https?:\/\//i.test(w.collabUrl || '')) {
+        const a = mk('a', '', w.collab) as HTMLAnchorElement;
+        a.href = w.collabUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; ct.append(a);
+      } else ct.append(mk('b', '', w.collab));
+    }
     const tags = $('v-skills'); tags.innerHTML = ''; tags.hidden = !w.skills.length;
     w.skills.forEach((s: string) => tags.appendChild(mk('span', '', s)));
     const links = $('v-links'); links.innerHTML = '';

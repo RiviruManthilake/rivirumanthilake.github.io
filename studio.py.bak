@@ -24,7 +24,7 @@ mimetypes.add_type('image/avif', '.avif')
 FIELDS = {
     'work': [('title', 's'), ('type', 's'), ('cover', 's'), ('folder', 's'), ('gallery', 'a'), ('date', 'd'), ('client', 's'),
              ('description', 's'), ('skills', 'a'), ('videoUrl', 's'), ('videoRatio', 's'), ('sourceUrl', 's'), ('liveUrl', 's'), ('featured', 'b')],
-    'moment': [('title', 's'), ('category', 's'), ('event', 's'), ('date', 'd'), ('images', 'a'), ('folder', 's'), ('caption', 's'), ('draft', 'b')],
+    'moment': [('title', 's'), ('category', 's'), ('event', 's'), ('date', 'd'), ('images', 'a'), ('folder', 's'), ('cover', 's'), ('caption', 's'), ('draft', 'b')],
     'testimonial': [('name', 's'), ('role', 's'), ('org', 's'), ('quote', 's'), ('photo', 's'), ('date', 'd'), ('draft', 'b')],
 }
 PATHS = {'cover', 'folder', 'gallery', 'images', 'photo'}
@@ -140,12 +140,16 @@ def clean(kind, raw):
             d[k] = [cleanstr(x) for x in d[k] if cleanstr(x)]
         if k in PATHS:
             d[k] = [fix(x) for x in d[k]] if t == 'a' else fix(d[k])
+    if kind == 'work':
+        d['type'] = re.sub(r'\s+', ' ', d['type'].lower()).strip()
     if d.get('folder'):
         d['folder'] = d['folder'].rstrip('/')
         if kind == 'work':
-            d['cover'], d['gallery'] = '', []
+            d['gallery'] = []
         if kind == 'moment':
             d['images'] = []
+    elif kind == 'moment':
+        d['cover'] = ''
     if kind == 'moment' and not d['category']:
         d['category'] = 'Moment'
     return d
@@ -160,6 +164,10 @@ def check_media(kind, d, errs):
                 errs.append(f'The folder {d["folder"]} does not exist.')
             elif not any(f.suffix.lower() in IMG for f in p.iterdir() if f.is_file()):
                 errs.append(f'The folder {d["folder"]} has no image to use as the thumbnail.')
+            elif d.get('cover'):
+                c = pub(d['cover'])
+                if not c.is_file() or c.suffix.lower() not in IMG or c.parent != p:
+                    errs.append('The cover must be an image inside the chosen folder.')
         except ValueError as e:
             errs.append(str(e))
         return
@@ -218,8 +226,8 @@ def validate(kind, d, slug, editing):
 
     if kind == 'work':
         need('title', 'Title'); need('description', 'Description'); dt(True)
-        if d['type'] not in TYPES:
-            e.append('Pick a type.')
+        if not re.fullmatch(r'[a-z0-9][a-z0-9 -]{0,30}', d['type'] or ''):
+            e.append('Type may only use letters, numbers, spaces and hyphens (up to 31 characters).')
         check_media(kind, d, e)
         url('videoUrl', 'Video link'); url('sourceUrl', 'Original post link'); url('liveUrl', 'Live website link')
         if d['videoRatio'] and not re.fullmatch(r'\d+/\d+', d['videoRatio']):
@@ -257,6 +265,17 @@ def list_entries():
                         'date': d.get('date', ''), 'draft': d.get('draft', False), 'featured': d.get('featured', False)})
     out.sort(key=lambda x: x['date'], reverse=True)
     return out
+
+def known_types():
+    found = set(TYPES)
+    for f in (CONTENT / 'work').glob('*.md'):
+        try:
+            t = parse_md(f.read_text(encoding='utf-8'))[0].get('type')
+            if isinstance(t, str) and t.strip():
+                found.add(t.strip().lower())
+        except Exception:
+            pass
+    return sorted(found - {'other'}) + ['other']
 
 def entry_path(kind, slug):
     if kind not in DIRS or not re.fullmatch(r'[\w.-]+', slug or '') or '..' in slug:
@@ -380,6 +399,8 @@ class H(BaseHTTPRequestHandler):
         try:
             if u.path == '/api/tree':
                 return self.reply(200, tree(q.get('path', ['/'])[0]))
+            if u.path == '/api/types':
+                return self.reply(200, known_types())
             if u.path == '/api/list':
                 return self.reply(200, list_entries())
             if u.path == '/api/entry':
@@ -530,7 +551,7 @@ figure span{position:absolute;left:6px;top:6px;background:var(--g);color:#140a05
 #toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,160%);z-index:50;max-width:min(560px,92vw);padding:.7rem 1.2rem;border-radius:999px;background:#1a1a1e;border:1px solid var(--line);transition:transform .5s cubic-bezier(.22,1,.36,1)}
 #toast.show{transform:translate(-50%,0)}#toast.bad{border-color:var(--r)}
 /* File picker grid layout */
-.p{display: grid;grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));grid-auto-rows: 140px;align-content: start;align-items: stretch;gap: .6rem;min-height: 0;overflow-y: auto;overflow-x: hidden;}
+.p{align-content: start;align-items: stretch;gap: .6rem;min-height: 0;overflow-y: auto;overflow-x: hidden;}
 .pg .tile {width: 100%;height: 140px;min-height: 140px;aspect-ratio: auto;box-sizing: border-box;}
 .pg .tile.dir {display: flex;flex-direction: column;justify-content: center;align-items: center;gap: .6rem;padding: .75rem;font-size: 2rem;}
 .pg .tile.dir small {position: static;display: block;width: 100%;max-width: 100%;padding: 0;background: none;font-size: .78rem;line-height: 1.35;text-align: center;white-space: normal;overflow-wrap: anywhere;}
@@ -551,6 +572,8 @@ const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json
 let tt;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',bad?6500:3200)}
 
 const STATES={};let S,tab='work',P=null;
+let TYPES=['post','video','website','branding','other'];
+async function loadTypes(){try{TYPES=await api('/api/types')}catch{}}
 const today=()=>new Date().toISOString().slice(0,10);
 const mk=k=>({kind:k,editing:false,body:'',slug:'',slugTouched:false,d:{type:'post',date:today(),category:'',featured:false,draft:false,skills:[],videoRatio:''},m:{mode:'folder',folder:'',files:[],info:null}});
 const slugify=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
@@ -581,12 +604,16 @@ function mediaHTML(){const m=S.m,one=S.kind==='work'?'thumbnail (the cover)':'fi
  if(m.mode==='folder'){
   if(!m.folder)h+=`<button class="drop" data-act="pickFolder">📁 Choose a folder inside public/</button><p class="hint">Every image in it is used, sorted A–Z. The first becomes the thumbnail, so name files <b>01-…</b>, <b>02-…</b> to control the order. Videos in the folder play as extra slides.</p>`;
   else{const i=m.info;h+=`<div class="folder"><div><b>${esc(m.folder)}</b>${i?`<small>${i.missing?'Folder not found':`${i.images.length} image(s)${i.videos?`, ${i.videos} video(s)`:''}`}</small>`:''}</div><button class="b sm" data-act="pickFolder">Change</button></div>`;
-   if(i&&i.images.length)h+=`<div class="strip">${i.images.slice(0,10).map((n,x)=>`<figure class="${x?'':'cov'}">${thumb(m.folder+'/'+n)}${x?'':'<span>Cover</span>'}</figure>`).join('')}</div>`;
+   if(i&&i.images.length){const cn=S.d.cover&&i.images.includes(S.d.cover.split('/').pop())?S.d.cover.split('/').pop():i.images[0];
+    h+=`<div class="strip">${i.images.slice(0,60).map(n=>`<figure class="${n===cn?'cov':''}" data-act="setCover" data-p="${esc(m.folder+'/'+n)}" title="Click to make this the cover" style="cursor:pointer">${thumb(m.folder+'/'+n)}${n===cn?'<span>Cover</span>':''}</figure>`).join('')}</div><p class="hint">Click any image to make it the cover.${i.images.length>60?` Showing the first 60 of ${i.images.length}.`:''}</p>${S.d.cover?'<button type="button" class="b sm" data-act="resetCover">Use the first image (A–Z) instead</button>':''}`}
    else if(i)h+=`<p class="note bad">This folder has no image to use as the thumbnail.</p>`}
  }else{
-  h+=`<div class="strip">${m.files.map((p,x)=>`<figure class="${x?'':'cov'}">${thumb(p)}${x?'':'<span>Cover</span>'}<div class="ctl"><button data-act="mv" data-i="${x}" data-d="-1">◀</button><button data-act="mv" data-i="${x}" data-d="1">▶</button><button data-act="rm" data-i="${x}">✕</button></div></figure>`).join('')}<button class="add" data-act="addFiles">+ Add</button></div><p class="hint">The first one is the ${one}. Use ◀ ▶ to change the order.</p>`}
+  h+=`<div class="strip">${m.files.map((p,x)=>`<figure class="${x?'':'cov'}">${thumb(p)}${x?'':'<span>Cover</span>'}<div class="ctl">${x?`<button data-act="mkCover" data-i="${x}" title="Make this the cover">★</button>`:''}<button data-act="mv" data-i="${x}" data-d="-1">◀</button><button data-act="mv" data-i="${x}" data-d="1">▶</button><button data-act="rm" data-i="${x}">✕</button></div></figure>`).join('')}<button class="add" data-act="addFiles">+ Add</button></div><p class="hint">The first one is the ${one}. Press ★ to make one the cover, or use ◀ ▶ to change the order.</p>`}
  return h+'</div>'}
 
+function typeUI(){const d=S.d,list=(S.newType||!d.type||TYPES.includes(d.type))?TYPES:[...TYPES,d.type],cur=S.newType?'__new__':d.type;
+ return `<select data-typesel>${list.map(o=>`<option value="${esc(o)}" ${cur===o?'selected':''}>${esc(o[0].toUpperCase()+o.slice(1))}</option>`).join('')}<option value="__new__" ${S.newType?'selected':''}>＋ New type…</option></select>`
+  +(S.newType?`<input id="newtype" data-f="type" value="${esc(d.type||'')}" placeholder="e.g. logo, illustration, photography" autocomplete="off" style="margin-top:.5rem"><p class="hint">It also becomes a filter button on the Work page. Letters, numbers, spaces and hyphens only.</p>`:'')}
 function formHTML(){const k=S.kind,d=S.d,ed=S.editing;
  const inp=(f,o={})=>`<input data-f="${f}" type="${o.t||'text'}" value="${esc(d[f]||'')}" placeholder="${esc(o.ph||'')}" autocomplete="off" ${o.list?`list="${o.list}"`:''}>`;
  const fld=(l,inner,hint,req)=>`<div class="f"><label>${l}${req?' <i>*</i>':''}</label>${inner}${hint?`<p class="hint">${hint}</p>`:''}</div>`;
@@ -595,7 +622,7 @@ function formHTML(){const k=S.kind,d=S.d,ed=S.editing;
  let h=`<div class="head"><h1>${ed?'Editing':'New'} ${nice[k]}</h1>${ed?'<button class="b sm" data-act="newForm">+ Start a new one</button>':''}</div><div id="errs"></div>`;
  if(k==='work'){
   h+=fld('Title',inp('title',{ph:'e.g. Kingswood Media Network website'}),'',1);
-  h+=`<div class="grid3">`+fld('Type',`<select data-f="type">${['post','video','website','branding','other'].map(o=>`<option value="${o}" ${d.type===o?'selected':''}>${o[0].toUpperCase()+o.slice(1)}</option>`).join('')}</select>`,'',1)+fld('Date',inp('date',{t:'date'}),'',1)+fld('Client',inp('client'),'Optional.')+`</div>`;
+  h+=`<div class="grid3">`+fld('Type',typeUI(),'',1)+fld('Date',inp('date',{t:'date'}),'',1)+fld('Client',inp('client'),'Optional.')+`</div>`;
   h+=fld('Description',area('description','One or two sentences about the work and what you did.'),'',1);
   h+=fld('Skills and tools',`<div class="tagbox"><span id="chips"></span><input id="tagin" placeholder="Type a skill, press Enter"></div>`,'Optional. Shown as small tags.');
   h+=mediaHTML();
@@ -639,7 +666,7 @@ async function edit(k,s){const r=await api(`/api/entry?kind=${k}&slug=${encodeUR
  STATES[k]=st;S=st;tab=k;await loadInfo();render()}
 
 function collect(){const d={...S.d},m=S.m,k=S.kind;
- if(k!=='testimonial'){if(m.mode==='folder')d.folder=m.folder;else if(k==='work'){d.cover=m.files[0]||'';d.gallery=m.files.slice(1)}else d.images=m.files}
+ if(k!=='testimonial'){if(m.mode==='folder'){d.folder=m.folder;if(k==='work')d.gallery=[];else d.images=[]}else{d.folder='';d.cover='';if(k==='work'){d.cover=m.files[0]||'';d.gallery=m.files.slice(1)}else d.images=m.files}}
  return d}
 async function save(){const r=await post('/api/save',{kind:S.kind,slug:S.slug,editing:S.editing,data:collect(),body:S.body}),box=$('#errs');
  if(!r.ok){box.innerHTML=`<div class="alert bad"><b>Fix these first:</b><ul>${r.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;box.scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -683,10 +710,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  try{switch(a){
   case'tab':go(d.tab);break;
   case'mode':S.m.mode=d.v;if(d.v==='folder')await loadInfo();render();break;
-  case'pickFolder':pick('folder',async p=>{S.m.folder=p;await loadInfo();render()});break;
+  case'pickFolder':pick('folder',async p=>{S.m.folder=p;S.d.cover='';await loadInfo();render()});break;
   case'addFiles':pick('files',ps=>{ps.forEach(p=>{if(!S.m.files.includes(p))S.m.files.push(p)});render()});break;
   case'pickPhoto':pick('file',p=>{S.d.photo=p;render()});break;
   case'rmPhoto':S.d.photo='';render();break;
+  case'setCover':{const first=S.m.info&&S.m.info.images[0];S.d.cover=(first&&d.p.split('/').pop()===first)?'':d.p;render();break}
+  case'resetCover':S.d.cover='';render();break;
+  case'mkCover':{const i=+d.i;S.m.files.unshift(S.m.files.splice(i,1)[0]);render();break}
   case'rm':S.m.files.splice(+d.i,1);render();break;
   case'mv':{const i=+d.i,j=i+ +d.d;if(j>=0&&j<S.m.files.length){[S.m.files[i],S.m.files[j]]=[S.m.files[j],S.m.files[i]];render()}break}
   case'rmTag':S.d.skills.splice(+d.i,1);drawTags();break;
@@ -712,13 +742,14 @@ document.addEventListener('input',e=>{const t=e.target;if(!S)return;
  const f=t.dataset&&t.dataset.f;if(!f)return;S.d[f]=t.type==='checkbox'?t.checked:t.value;
  if(!S.slugTouched&&!S.editing&&(f==='title'||f==='name')){S.slug=slugify(t.value);const el=$('#slug'),v=$('#slugv');if(el)el.value=S.slug;if(v)v.textContent=S.slug||'…'}
  if(f==='videoUrl')videoUI()});
-document.addEventListener('change',e=>{if(e.target.id==='fin')upload(Array.from(e.target.files))});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='fin')upload(Array.from(t.files));
+ if(t.matches&&t.matches('[data-typesel]')){if(t.value==='__new__'){S.newType=true;S.d.type='';render();const n=$('#newtype');if(n)n.focus()}else{S.newType=false;S.d.type=t.value}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal();
  if(e.target.id==='tagin'&&(e.key==='Enter'||e.key===',')){e.preventDefault();addTags(e.target)}});
 document.addEventListener('focusout',e=>{if(e.target.id==='tagin')addTags(e.target)});
 document.addEventListener('dragover',e=>{if(P)e.preventDefault()});
 document.addEventListener('drop',e=>{if(P){e.preventDefault();upload(Array.from(e.dataTransfer.files))}});
-go('work');
+loadTypes().then(()=>{if(tab!=='list')render()});go('work');
 </script></body></html>'''
 
 

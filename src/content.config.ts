@@ -11,6 +11,8 @@ const work = defineCollection({
     gallery: z.array(z.string()).optional(),
     date: z.coerce.date(),
     client: z.string().optional(),
+    collab: z.string().optional(),       // name of the person you worked with
+    collabUrl: z.string().optional(),    // their link (opens in a new tab)
     description: z.string(),
     skills: z.array(z.string()).default([]),
     videoUrl: z.string().optional(),
