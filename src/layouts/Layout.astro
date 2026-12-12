@@ -5,9 +5,10 @@ import Footer from "../components/Footer.astro";
 import Brief from "../components/Brief.astro";
 import Loader from "../components/Loader.astro";
 import WorkViewer from "../components/WorkViewer.astro";
-import SearchDialog from '../components/SearchDialog.astro';
-import ShareDialog from '../components/ShareDialog.astro';
+import SearchDialog from "../components/SearchDialog.astro";
+import ShareDialog from "../components/ShareDialog.astro";
 import { ClientRouter } from "astro:transitions";
+import Analytics from "../components/Analytics.astro";
 import { SITE } from "../config";
 
 interface Props {
@@ -49,9 +50,12 @@ const schema = {
       name: SITE.name,
       url: SITE.url,
       image: SITE.url + "/profile.png",
-      jobTitle: 'Full-Stack Developer and Creative',
-      alternateName: [SITE.name.replace(/\s+/g, '')],
-      affiliation: { '@type': 'Organization', name: 'Multidisciplinary AI Research Centre, University of Peradeniya' },
+      jobTitle: "Full-Stack Developer and Creative",
+      alternateName: [SITE.name.replace(/\s+/g, "")],
+      affiliation: {
+        "@type": "Organization",
+        name: "Multidisciplinary AI Research Centre, University of Peradeniya",
+      },
       description: SITE.description,
       nationality: "Sri Lankan",
       address: { "@type": "PostalAddress", addressCountry: "LK" },
@@ -83,16 +87,24 @@ const schema = {
   ],
 };
 // structured data: Person on every page, WebSite (the name search engines show) on the home page only
-const isHome = Astro.url.pathname === '/';
+const isHome = Astro.url.pathname === "/";
 const finalSchema = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    ...schema['@graph'].filter((n: any) => n['@type'] === 'Person'),
-    ...(isHome ? [{
-      '@type': 'WebSite', '@id': SITE.url + '/#website', url: SITE.url + '/',
-      name: SITE.name, alternateName: [SITE.name + ' Portfolio', 'Riviru'],
-      inLanguage: 'en', publisher: { '@id': SITE.url + '/#person' },
-    }] : []),
+  "@context": "https://schema.org",
+  "@graph": [
+    ...schema["@graph"].filter((n: any) => n["@type"] === "Person"),
+    ...(isHome
+      ? [
+          {
+            "@type": "WebSite",
+            "@id": SITE.url + "/#website",
+            url: SITE.url + "/",
+            name: SITE.name,
+            alternateName: [SITE.name + " Portfolio", "Riviru"],
+            inLanguage: "en",
+            publisher: { "@id": SITE.url + "/#person" },
+          },
+        ]
+      : []),
   ],
 };
 ---
@@ -107,7 +119,12 @@ const finalSchema = {
     <meta name="author" content={SITE.name} />
     <meta name="theme-color" content="#09090b" />
     <meta name="color-scheme" content="dark" />
-    <style is:inline>html { background: #09090b; color-scheme: dark; }</style>
+    <style is:inline>
+      html {
+        background: #09090b;
+        color-scheme: dark;
+      }
+    </style>
     <meta
       name="robots"
       content={
@@ -179,6 +196,7 @@ const finalSchema = {
     <SearchDialog />
     <ShareDialog />
     <Loader />
+    <Analytics />
   </body>
 </html>
 
@@ -209,5 +227,5 @@ const finalSchema = {
 </script>
 
 <script>
-  import '../scripts/img-fade.ts';
+  import "../scripts/img-fade.ts";
 </script>
