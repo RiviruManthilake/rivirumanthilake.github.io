@@ -142,7 +142,18 @@
     const i = r ? rows.indexOf(r) : -1;
     if (i >= 0 && i !== active) setActive(i);
   });
-  list.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) closeDialog(dlg); });   // the link itself still navigates
+  list.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('a') as HTMLAnchorElement | null;
+    if (!a) return;
+    const brief = a.hasAttribute('data-brief');
+    if (!brief) dlg.dataset.noRestore = '1';   // this link moves the page itself: do not scroll back to where it was
+    closeDialog(dlg);                           // the link still navigates on its own
+    const u = new URL(a.href, location.href);
+    if (!brief && u.pathname === location.pathname && u.hash) {   // same page, e.g. Contact while already on About
+      const id = decodeURIComponent(u.hash.slice(1));
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 320);
+    }
+  });   // the link itself still navigates
   dlg.addEventListener('close', () => { input.value = ''; });
 
   document.addEventListener('click', (e) => {

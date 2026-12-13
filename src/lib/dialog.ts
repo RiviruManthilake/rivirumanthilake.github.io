@@ -1,12 +1,14 @@
 const saved = new WeakMap<HTMLDialogElement, { y: number; body: HTMLElement }>();
 
 // closing a dialog hands focus back to the button that opened it, which can scroll the page a few pixels.
-// This remembers the scroll position on open and puts it back on close (unless the page itself was swapped).
+// This remembers the scroll position on open and puts it back on close, unless the page was swapped
+// or the code that closed the dialog moved the page on purpose (it sets data-no-restore).
 function guard(d: HTMLDialogElement) {
   if (d.dataset.scrollGuard) return;
   d.dataset.scrollGuard = '1';
   d.addEventListener('close', () => {
     const s = saved.get(d);
+    if (d.dataset.noRestore) { delete d.dataset.noRestore; return; }
     if (!s || s.body !== document.body) return;   // a page navigation replaced the body: leave scrolling alone
     const back = () => { if (Math.abs(window.scrollY - s.y) > 0.5) window.scrollTo({ top: s.y, left: 0, behavior: 'instant' }); };
     back(); requestAnimationFrame(back); setTimeout(back, 80);
