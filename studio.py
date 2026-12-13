@@ -2,11 +2,11 @@
 """Content Studio: a local tool for adding work, awards/moments and testimonials.
 Run from the project folder:  python3 studio.py
 Needs only Python 3. It listens on this computer only."""
-import json, mimetypes, os, re, secrets, subprocess, sys, threading, time, webbrowser
+import json, mimetypes, os, re, secrets, subprocess, sys, threading, time, webbrowser, html, ipaddress, socket, urllib.error, urllib.request
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = (ROOT / 'public').resolve()
@@ -132,7 +132,7 @@ def cleanstr(v):
 
 def clean(kind, raw):
     d = norm(kind, raw)
-    fix = lambda p: ('/' + p.strip().lstrip('/')) if p.strip() else ''
+    fix = lambda p: p.strip() if re.match(r'https?://', p.strip(), re.I) else (('/' + p.strip().lstrip('/')) if p.strip() else '')
     for k, t in FIELDS[kind]:
         if t == 's':
             d[k] = cleanstr(d[k])
@@ -157,32 +157,47 @@ def clean(kind, raw):
 
 # ---------- validation (same rules the site build enforces) ----------
 def check_media(kind, d, errs):
+    cover = d.get('cover') or ''
+
+    def bad_cover():
+        if URL.match(cover):
+            return None
+        try:
+            c = pub(cover)
+        except ValueError as e:
+            return str(e)
+        if not c.is_file() or c.suffix.lower() not in IMG:
+            return 'The cover must be an image inside public/, or a web link.'
+        return None
+
     if d.get('folder'):
         try:
             p = pub(d['folder'])
             if not p.is_dir():
                 errs.append(f'The folder {d["folder"]} does not exist.')
+            elif cover:
+                msg = bad_cover()
+                if msg:
+                    errs.append(msg)
             elif not any(f.suffix.lower() in IMG for f in p.iterdir() if f.is_file()):
                 errs.append(f'The folder {d["folder"]} has no image to use as the thumbnail.')
-            elif d.get('cover'):
-                c = pub(d['cover'])
-                if not c.is_file() or c.suffix.lower() not in IMG or c.parent != p:
-                    errs.append('The cover must be an image inside the chosen folder.')
         except ValueError as e:
             errs.append(str(e))
         return
-    files = ([d.get('cover')] if kind == 'work' else []) + list(d.get('gallery' if kind == 'work' else 'images') or [])
+    files = ([cover] if kind == 'work' else []) + list(d.get('gallery' if kind == 'work' else 'images') or [])
     files = [f for f in files if f]
     if not files:
         errs.append('Choose a folder, or at least one image.')
         return
     for f in files:
+        if URL.match(f):
+            continue
         try:
             if not pub(f).is_file():
                 errs.append(f'File not found: {f}')
         except ValueError as e:
             errs.append(str(e))
-    if Path(files[0]).suffix.lower() not in IMG:
+    if not URL.match(files[0]) and Path(files[0]).suffix.lower() not in IMG:
         errs.append('The first file is the thumbnail, so it must be an image, not a video.')
 
 def has_video(d):
@@ -338,6 +353,131 @@ def mkdir(rel, name):
     p.mkdir(parents=True, exist_ok=True)
     return {'path': rel_of(p)}
 
+# ---------- thumbnails from video links ----------
+UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+FB_UA = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'
+CONVERT_JS = r"""const sharp=require('sharp');const [out,w,fmt]=process.argv.slice(1);const c=[];
+process.stdin.on('data',x=>c.push(x)).on('end',async()=>{try{
+let p=sharp(Buffer.concat(c),{failOn:'none'}).rotate().resize({width:+w,withoutEnlargement:true});
+p=fmt==='webp'?p.webp({quality:80}):p.avif({quality:55,effort:4});
+await p.toFile(out);}catch(e){console.error(e.message);process.exit(1)}});"""
+
+def safe_url(u):
+    p = urlparse(u or '')
+    if p.scheme not in ('http', 'https') or not p.hostname:
+        raise ValueError('That is not a web address.')
+    try:
+        for info in socket.getaddrinfo(p.hostname, None):
+            ip = ipaddress.ip_address(info[4][0].split('%')[0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                raise ValueError('That address points to a private network.')
+    except socket.gaierror:
+        raise ValueError('Could not find that website.')
+    return u
+
+def http_get(url, ua=UA, limit=20 * 1024 * 1024, timeout=20):
+    safe_url(url)
+    req = urllib.request.Request(url, headers={'User-Agent': ua, 'Accept-Language': 'en-US,en;q=0.9'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = r.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError('That file is too big.')
+            return data, r.headers.get('Content-Type', ''), r.geturl()
+    except urllib.error.HTTPError as e:
+        raise ValueError(f'The website answered with an error ({e.code}).')
+    except urllib.error.URLError:
+        raise ValueError('Could not reach that website.')
+    except OSError:
+        raise ValueError('The download failed or timed out.')
+
+def fetch_image(url):
+    data, ct, _ = http_get(url)
+    if not ct.lower().startswith('image/'):
+        raise ValueError('That link is not an image.')
+    return data, ct
+
+def og_image(page, base):
+    for tag in re.findall(r'<meta\b[^>]*>', page, re.I):
+        m = re.search(r'(?:property|name)\s*=\s*["\'](og:image(?::secure_url|:url)?|twitter:image(?::src)?)["\']', tag, re.I)
+        c = re.search(r'content\s*=\s*["\']([^"\']+)["\']', tag, re.I)
+        if m and c:
+            return urljoin(base, html.unescape(c.group(1)))
+    return None
+
+def video_thumb(url):
+    u = urlparse(url)
+    host = re.sub(r'^(www|m|web)\.', '', (u.hostname or '').lower())
+    q = parse_qs(u.query)
+    vid = None
+    if host == 'youtu.be':
+        vid = u.path.strip('/').split('/')[0]
+    elif host.endswith('youtube.com'):
+        vid = (q.get('v') or [None])[0]
+        m = re.match(r'^/(?:shorts|embed|live)/([\w-]+)', u.path)
+        if not vid and m:
+            vid = m.group(1)
+    if vid and re.fullmatch(r'[\w-]+', vid):
+        for name in ('maxresdefault', 'sddefault', 'hqdefault'):
+            cand = f'https://img.youtube.com/vi/{vid}/{name}.jpg'
+            try:
+                fetch_image(cand)
+                return {'source': 'YouTube', 'url': cand, 'stable': True}
+            except Exception:
+                continue
+        raise ValueError('YouTube has no thumbnail for that link. Is the video public?')
+    if host == 'vimeo.com' or host.endswith('.vimeo.com'):
+        data, _, _ = http_get('https://vimeo.com/api/oembed.json?width=1280&url=' + quote(url, safe=''))
+        t = json.loads(data).get('thumbnail_url')
+        if not t:
+            raise ValueError('Vimeo did not share a thumbnail. Is the video public?')
+        return {'source': 'Vimeo', 'url': t, 'stable': True}
+    if host == 'drive.google.com':
+        m = re.search(r'/file/d/([\w-]+)', u.path)
+        fid = m.group(1) if m else (q.get('id') or [None])[0]
+        if not fid:
+            raise ValueError('That Google Drive link has no file in it.')
+        cand = f'https://drive.google.com/thumbnail?id={fid}&sz=w1600'
+        try:
+            fetch_image(cand)
+        except Exception:
+            raise ValueError('Google Drive would not share a preview. Set the file to "Anyone with the link" and try again.')
+        return {'source': 'Google Drive', 'url': cand, 'stable': False}
+    if re.search(r'\.(mp4|webm|mov|m4v|ogv)$', u.path, re.I):
+        raise ValueError('A direct video file has no thumbnail to grab. Add a screenshot instead.')
+    names = {'facebook.com': 'Facebook', 'fb.watch': 'Facebook', 'instagram.com': 'Instagram', 'tiktok.com': 'TikTok'}
+    for ua in (FB_UA, UA):
+        try:
+            data, _, final = http_get(url, ua=ua, limit=3 * 1024 * 1024)
+            img = og_image(data.decode('utf-8', 'replace'), final)
+            if img:
+                fetch_image(img)
+                return {'source': names.get(host, host), 'url': img, 'stable': False}
+        except Exception:
+            continue
+    raise ValueError('Could not find a thumbnail on that page. It may be private, or the site blocks this. Add a screenshot instead.')
+
+def thumb_save(b):
+    fmt = b.get('format') if b.get('format') in ('avif', 'webp') else 'avif'
+    width = max(400, min(int(b.get('width') or 1600), 3000))
+    data, _ = fetch_image(b.get('url', ''))
+    d = pub(b.get('folder', ''))
+    if d == PUBLIC:
+        raise ValueError('Pick a folder inside public/, not public itself.')
+    d.mkdir(parents=True, exist_ok=True)
+    stem = re.sub(r'[^a-z0-9]+', '-', str(b.get('name') or 'video-thumb').lower()).strip('-') or 'video-thumb'
+    target, i = d / f'{stem}.{fmt}', 2
+    while target.exists():
+        target = d / f'{stem}-{i}.{fmt}'
+        i += 1
+    try:
+        r = subprocess.run(['node', '-e', CONVERT_JS, str(target), str(width), fmt], input=data, cwd=ROOT, capture_output=True, timeout=90)
+    except FileNotFoundError:
+        raise ValueError('Node.js was not found, so the image could not be converted.')
+    if r.returncode:
+        raise ValueError('Could not convert the image: ' + (r.stderr.decode('utf-8', 'replace').strip() or 'unknown error')[:300])
+    return {'path': rel_of(target), 'size': target.stat().st_size, 'original': len(data)}
+
 def run(cmd, timeout=120):
     try:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout,
@@ -400,6 +540,11 @@ class H(BaseHTTPRequestHandler):
         if not self.authed(q):
             return self.reply(401, {'error': 'Not authorised'})
         try:
+            if u.path == '/api/thumb':
+                return self.reply(200, video_thumb(q['url'][0]))
+            if u.path == '/api/img':
+                data, ct = fetch_image(q['url'][0])
+                return self.reply(200, data, ct.split(';')[0])
             if u.path == '/api/tree':
                 return self.reply(200, tree(q.get('path', ['/'])[0]))
             if u.path == '/api/types':
@@ -434,6 +579,8 @@ class H(BaseHTTPRequestHandler):
                     return self.reply(413, {'error': 'That file is over 100 MB, which GitHub does not accept.'})
                 return self.reply(200, upload(q['dir'][0], q['name'][0], self.rfile.read(n)))
             b = json.loads(self.rfile.read(n) or b'{}')
+            if u.path == '/api/thumb-save':
+                return self.reply(200, thumb_save(b))
             if u.path == '/api/save':
                 return self.reply(200, save(b))
             if u.path == '/api/delete':
@@ -598,7 +745,7 @@ function videoUI(){const n=$('#vnote');if(!n)return;const u=(S.d.videoUrl||'').t
  r.hidden=!i.embed;n.className='note '+(i.embed?'ok':'');
  n.textContent=i.embed?`✓ ${i.name}: plays inside the viewer, plus an “Open original video” button. The thumbnail is the image you chose above. (It only plays if the original is public.)`:`ℹ ${i.name} cannot play inside the page. Visitors see your thumbnail and a “Watch video” button that opens this link.`}
 
-const thumb=p=>VIDX.test(p)?`<div class="vt">▶<small>${esc(p.split('/').pop())}</small></div>`:`<img loading="lazy" src="${furl(p)}" alt="">`;
+const thumb=p=>/^https?:/i.test(p)?`<img loading="lazy" src="/api/img?url=${encodeURIComponent(p)}&t=${T}" alt="">`:VIDX.test(p)?`<div class="vt">▶<small>${esc(p.split('/').pop())}</small></div>`:`<img loading="lazy" src="${furl(p)}" alt="">`;
 async function loadInfo(){const m=S.m;if(m.mode!=='folder'||!m.folder){m.info=null;return}
  try{const t=await api('/api/tree?path='+encodeURIComponent(m.folder));m.info={images:t.files.filter(f=>f.kind==='image').map(f=>f.name),videos:t.files.filter(f=>f.kind==='video').length}}catch{m.info={images:[],videos:0,missing:true}}}
 
@@ -607,13 +754,28 @@ function mediaHTML(){const m=S.m,one=S.kind==='work'?'thumbnail (the cover)':'fi
  if(m.mode==='folder'){
   if(!m.folder)h+=`<button class="drop" data-act="pickFolder">📁 Choose a folder inside public/</button><p class="hint">Every image in it is used, sorted A–Z. The first becomes the thumbnail, so name files <b>01-…</b>, <b>02-…</b> to control the order. Videos in the folder play as extra slides.</p>`;
   else{const i=m.info;h+=`<div class="folder"><div><b>${esc(m.folder)}</b>${i?`<small>${i.missing?'Folder not found':`${i.images.length} image(s)${i.videos?`, ${i.videos} video(s)`:''}`}</small>`:''}</div><button class="b sm" data-act="pickFolder">Change</button></div>`;
-   if(i&&i.images.length){const cn=S.d.cover&&i.images.includes(S.d.cover.split('/').pop())?S.d.cover.split('/').pop():i.images[0];
+   if(i&&i.images.length){const cn=S.thumb?'':S.d.cover&&i.images.includes(S.d.cover.split('/').pop())?S.d.cover.split('/').pop():i.images[0];
     h+=`<div class="strip">${i.images.slice(0,60).map(n=>`<figure class="${n===cn?'cov':''}" data-act="setCover" data-p="${esc(m.folder+'/'+n)}" title="Click to make this the cover" style="cursor:pointer">${thumb(m.folder+'/'+n)}${n===cn?'<span>Cover</span>':''}</figure>`).join('')}</div><p class="hint">Click any image to make it the cover.${i.images.length>60?` Showing the first 60 of ${i.images.length}.`:''}</p>${S.d.cover?'<button type="button" class="b sm" data-act="resetCover">Use the first image (A–Z) instead</button>':''}`}
    else if(i)h+=`<p class="note bad">This folder has no image to use as the thumbnail.</p>`}
  }else{
-  h+=`<div class="strip">${m.files.map((p,x)=>`<figure class="${x?'':'cov'}">${thumb(p)}${x?'':'<span>Cover</span>'}<div class="ctl">${x?`<button data-act="mkCover" data-i="${x}" title="Make this the cover">★</button>`:''}<button data-act="mv" data-i="${x}" data-d="-1">◀</button><button data-act="mv" data-i="${x}" data-d="1">▶</button><button data-act="rm" data-i="${x}">✕</button></div></figure>`).join('')}<button class="add" data-act="addFiles">+ Add</button></div><p class="hint">The first one is the ${one}. Press ★ to make one the cover, or use ◀ ▶ to change the order.</p>`}
+  h+=`<div class="strip">${m.files.map((p,x)=>`<figure class="${x||S.thumb?'':'cov'}">${thumb(p)}${x||S.thumb?'':'<span>Cover</span>'}<div class="ctl">${x?`<button data-act="mkCover" data-i="${x}" title="Make this the cover">★</button>`:''}<button data-act="mv" data-i="${x}" data-d="-1">◀</button><button data-act="mv" data-i="${x}" data-d="1">▶</button><button data-act="rm" data-i="${x}">✕</button></div></figure>`).join('')}<button class="add" data-act="addFiles">+ Add</button></div><p class="hint">The first one is the ${one}. Press ★ to make one the cover, or use ◀ ▶ to change the order.</p>`}
  return h+'</div>'}
 
+const DEF_DIR='/work/thumbnails';
+function thRefresh(){const tb=$('#thumbbox');if(tb)tb.innerHTML=thumbHTML()}
+function thumbHTML(){const u=(S.d.videoUrl||'').trim();if(S.kind!=='work'||!/^https?:\/\/\S+$/i.test(u))return'';
+ const th=S.th||(S.th={});
+ if(S.thumb){const web=/^https?:/i.test(S.thumb);
+  return `<div class="f"><label>Cover from the video link</label><div class="strip"><figure class="cov">${thumb(S.thumb)}<span>Cover</span><div class="ctl"><button type="button" data-act="thRemove">✕</button></div></figure></div><p class="hint">${web?'Loaded from the video site whenever the page opens. Nothing is stored in GitHub.':'Saved as '+esc(S.thumb)+'.'}</p></div>`}
+ if(!th.info)return `<div class="f"><label>Thumbnail</label><button type="button" class="b sm" data-act="thGrab" ${th.busy?'disabled':''}>${th.busy?'Looking…':'Grab the thumbnail from this link'}</button>${th.err?`<p class="note bad">${esc(th.err)}</p>`:`<p class="hint">Optional. Fetches the video's own thumbnail, so there is nothing to screenshot, download or convert.</p>`}</div>`;
+ const i=th.info,mode=i.stable?(th.mode||'link'):'save',dir=th.dir||localStorage.getItem('studio.thumbDir')||DEF_DIR;
+ let h=`<div class="f"><label>Thumbnail from ${esc(i.source)}</label><div class="strip"><figure class="cov">${thumb(i.url)}</figure></div>`;
+ if(i.stable)h+=`<div class="seg"><button type="button" class="${mode==='link'?'on':''}" data-act="thMode" data-v="link">Use the link</button><button type="button" class="${mode==='save'?'on':''}" data-act="thMode" data-v="save">Save a compressed copy</button></div>`;
+ else h+=`<p class="hint">${esc(i.source)} thumbnail links expire after a few days, so a compressed copy is saved instead.</p>`;
+ if(mode==='link')h+=`<p class="hint">Nothing is stored in GitHub: the site loads this image from ${esc(i.source)}. If the video is removed, the thumbnail goes with it.</p><button type="button" class="b sm p" data-act="thUse">Use this as the cover</button>`;
+ else h+=`<div class="folder"><div><b>${esc(dir)}</b><small>The compressed copy is saved in this folder</small></div><button type="button" class="b sm" data-act="thDir">Change folder</button></div><div class="grid2"><div class="f"><label>Format</label><select data-thfmt><option value="avif" ${(th.fmt||'avif')==='avif'?'selected':''}>AVIF (smallest)</option><option value="webp" ${th.fmt==='webp'?'selected':''}>WebP (most compatible)</option></select></div><div class="f"><label>Max width</label><select data-thw>${[1200,1600,2000].map(w=>`<option value="${w}" ${+(th.w||1600)===w?'selected':''}>${w} px</option>`).join('')}</select></div></div><button type="button" class="b sm p" data-act="thSave" ${th.busy?'disabled':''}>${th.busy?'Saving…':'Download, compress and use as the cover'}</button>`;
+ if(th.err)h+=`<p class="note bad">${esc(th.err)}</p>`;
+ return h+` <button type="button" class="b sm" data-act="thBack">Cancel</button></div>`}
 function typeUI(){const d=S.d,list=(S.newType||!d.type||TYPES.includes(d.type))?TYPES:[...TYPES,d.type],cur=S.newType?'__new__':d.type;
  return `<select data-typesel>${list.map(o=>`<option value="${esc(o)}" ${cur===o?'selected':''}>${esc(o[0].toUpperCase()+o.slice(1))}</option>`).join('')}<option value="__new__" ${S.newType?'selected':''}>＋ New type…</option></select>`
   +(S.newType?`<input id="newtype" data-f="type" value="${esc(d.type||'')}" placeholder="e.g. logo, illustration, photography" autocomplete="off" style="margin-top:.5rem"><p class="hint">It also becomes a filter button on the Work page. Letters, numbers, spaces and hyphens only.</p>`:'')}
@@ -631,7 +793,7 @@ function formHTML(){const k=S.kind,d=S.d,ed=S.editing;
   h+=fld('Skills and tools',`<div class="tagbox"><span id="chips"></span><input id="tagin" placeholder="Type a skill, press Enter"></div>`,'Optional. Shown as small tags.');
   h+=mediaHTML();
   h+=fld('Video link',inp('videoUrl',{ph:'https://…  (YouTube, Facebook, Vimeo, Google Drive, Instagram…)'}),'')
-   +`<p class="note" id="vnote"></p><div class="f" id="ratiof" hidden><label>Video shape</label><select data-f="videoRatio">${[['','Normal (landscape)'],['9/16','Vertical (reels, shorts)'],['1/1','Square'],['4/5','Portrait']].map(([v,l])=>`<option value="${v}" ${d.videoRatio===v?'selected':''}>${l}</option>`).join('')}</select><p class="hint">Only matters for vertical or square videos.</p></div>`;
+   +`<p class="note" id="vnote"></p><div class="f" id="ratiof" hidden><label>Video shape</label><select data-f="videoRatio">${[['','Normal (landscape)'],['9/16','Vertical (reels, shorts)'],['1/1','Square'],['4/5','Portrait']].map(([v,l])=>`<option value="${v}" ${d.videoRatio===v?'selected':''}>${l}</option>`).join('')}</select><p class="hint">Only matters for vertical or square videos.</p></div>`+`<div id="thumbbox">${thumbHTML()}</div>`;
   h+=`<div class="grid2">`+fld('Original post link',inp('sourceUrl',{ph:'https://…'}),'Optional. Adds a “View original post” button.')+fld('Live website link',inp('liveUrl',{ph:'https://…'}),'Optional. Adds a “Visit website” button.')+`</div>`;
   h+=chk('featured','Featured','Eligible for the home page (the newest 8 featured works are shown).');
  }else if(k==='moment'){
@@ -665,12 +827,16 @@ async function renderList(){$('#main').innerHTML='<p class="hint">Loading…</p>
 async function edit(k,s){const r=await api(`/api/entry?kind=${k}&slug=${encodeURIComponent(s)}`);
  const st=mk(k);st.editing=true;st.slug=s;st.slugTouched=true;st.body=r.body||'';st.d={...st.d,...r.data};
  if(!st.d.date&&k!=='testimonial')st.d.date=today();
- if(k!=='testimonial'){const list=k==='work'?[st.d.cover,...st.d.gallery].filter(Boolean):st.d.images.slice();
+ if(k!=='testimonial'){if(k==='work'&&/^https?:\/\//i.test(st.d.cover||'')){st.thumb=st.d.cover;st.d.cover=''}const list=k==='work'?[st.d.cover,...st.d.gallery].filter(Boolean):st.d.images.slice();
   if(st.d.folder){st.m.mode='folder';st.m.folder=st.d.folder}else{st.m.mode='files';st.m.files=list}}
  STATES[k]=st;S=st;tab=k;await loadInfo();render()}
 
 function collect(){const d={...S.d},m=S.m,k=S.kind;
- if(k!=='testimonial'){if(m.mode==='folder'){d.folder=m.folder;if(k==='work')d.gallery=[];else d.images=[]}else{d.folder='';d.cover='';if(k==='work'){d.cover=m.files[0]||'';d.gallery=m.files.slice(1)}else d.images=m.files}}
+ if(k!=='testimonial'){
+  if(m.mode==='folder'){d.folder=m.folder;if(k==='work')d.gallery=[];else d.images=[];if(S.thumb)d.cover=S.thumb}
+  else{d.folder='';d.cover='';
+   if(k==='work'){if(S.thumb){d.cover=S.thumb;d.gallery=m.files.filter(f=>f!==S.thumb)}else{d.cover=m.files[0]||'';d.gallery=m.files.slice(1)}}
+   else d.images=m.files}}
  return d}
 async function save(){const r=await post('/api/save',{kind:S.kind,slug:S.slug,editing:S.editing,data:collect(),body:S.body}),box=$('#errs');
  if(!r.ok){box.innerHTML=`<div class="alert bad"><b>Fix these first:</b><ul>${r.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;box.scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -718,9 +884,21 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   case'addFiles':pick('files',ps=>{ps.forEach(p=>{if(!S.m.files.includes(p))S.m.files.push(p)});render()});break;
   case'pickPhoto':pick('file',p=>{S.d.photo=p;render()});break;
   case'rmPhoto':S.d.photo='';render();break;
-  case'setCover':{const first=S.m.info&&S.m.info.images[0];S.d.cover=(first&&d.p.split('/').pop()===first)?'':d.p;render();break}
-  case'resetCover':S.d.cover='';render();break;
-  case'mkCover':{const i=+d.i;S.m.files.unshift(S.m.files.splice(i,1)[0]);render();break}
+  case'thGrab':{const th=S.th||(S.th={});th.busy=true;th.err='';thRefresh();
+   try{th.info=await api('/api/thumb?url='+encodeURIComponent(S.d.videoUrl.trim()));th.mode=th.info.stable?'link':'save'}catch(er){th.err=er.message}
+   th.busy=false;thRefresh();break}
+  case'thMode':S.th.mode=d.v;thRefresh();break;
+  case'thBack':S.th={};thRefresh();break;
+  case'thDir':pick('folder',p=>{S.th.dir=p;localStorage.setItem('studio.thumbDir',p);thRefresh()});break;
+  case'thUse':S.thumb=S.th.info.url;S.th={};render();break;
+  case'thSave':{const th=S.th;th.busy=true;th.err='';thRefresh();
+   try{const r=await post('/api/thumb-save',{url:th.info.url,folder:th.dir||localStorage.getItem('studio.thumbDir')||DEF_DIR,name:(S.slug||slugify(S.d.title||'')||'video')+'-thumb',format:th.fmt||'avif',width:+(th.w||1600)});
+    S.thumb=r.path;S.th={};toast('Saved '+Math.round(r.size/1024)+' KB (the original was '+Math.round(r.original/1024)+' KB)');render()}
+   catch(er){th.err=er.message;th.busy=false;thRefresh()}break}
+  case'thRemove':S.thumb='';thRefresh();break;
+  case'setCover':{S.thumb='';const first=S.m.info&&S.m.info.images[0];S.d.cover=(first&&d.p.split('/').pop()===first)?'':d.p;render();break}
+  case'resetCover':S.d.cover='';S.thumb='';render();break;
+  case'mkCover':{S.thumb='';const i=+d.i;S.m.files.unshift(S.m.files.splice(i,1)[0]);render();break}
   case'rm':S.m.files.splice(+d.i,1);render();break;
   case'mv':{const i=+d.i,j=i+ +d.d;if(j>=0&&j<S.m.files.length){[S.m.files[i],S.m.files[j]]=[S.m.files[j],S.m.files[i]];render()}break}
   case'rmTag':S.d.skills.splice(+d.i,1);drawTags();break;
@@ -745,7 +923,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!S)return;
  if(t.id==='slug'){S.slug=t.value.toLowerCase().replace(/[^a-z0-9-]+/g,'-');S.slugTouched=true;$('#slugv').textContent=S.slug||'…';return}
  const f=t.dataset&&t.dataset.f;if(!f)return;S.d[f]=t.type==='checkbox'?t.checked:t.value;
  if(!S.slugTouched&&!S.editing&&(f==='title'||f==='name')){S.slug=slugify(t.value);const el=$('#slug'),v=$('#slugv');if(el)el.value=S.slug;if(v)v.textContent=S.slug||'…'}
- if(f==='videoUrl')videoUI()});
+ if(f==='videoUrl'){videoUI();S.th={};thRefresh()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='fin')upload(Array.from(t.files));
  if(t.matches&&t.matches('[data-typesel]')){if(t.value==='__new__'){S.newType=true;S.d.type='';render();const n=$('#newtype');if(n)n.focus()}else{S.newType=false;S.d.type=t.value}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal();
@@ -753,6 +931,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHT
 document.addEventListener('focusout',e=>{if(e.target.id==='tagin')addTags(e.target)});
 document.addEventListener('dragover',e=>{if(P)e.preventDefault()});
 document.addEventListener('drop',e=>{if(P){e.preventDefault();upload(Array.from(e.dataTransfer.files))}});
+document.addEventListener('change',e=>{const t=e.target;if(!S||!S.th||!t.matches)return;if(t.matches('[data-thfmt]'))S.th.fmt=t.value;if(t.matches('[data-thw]'))S.th.w=t.value});
 loadTypes().then(()=>{if(tab!=='list')render()});go('work');
 </script></body></html>'''
 

@@ -67,6 +67,10 @@ export async function makeOg(p: OgInput): Promise<Buffer> {
       const file = await readFile(path.join(process.cwd(), 'public', p.cover.replace(/^\//, ''))).catch(() => null);
       if (file) return await fromCover(file, p);
     }
+    if (p.cover && /^https?:/.test(p.cover)) {
+      const res = await fetch(p.cover, { signal: AbortSignal.timeout(15000) }).catch(() => null);
+      if (res && res.ok) { try { return await fromCover(Buffer.from(await res.arrayBuffer()), p); } catch {} }
+    }
     return await fromCard(p);
   } catch (err) {
     console.warn('[og] could not draw a preview for "' + p.title + '", using the default image.', err);
