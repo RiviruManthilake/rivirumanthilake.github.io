@@ -133,13 +133,13 @@ export const SKILLS = [
 export const LEARNING = [
   "Deploying and optimising ML models",
   "Advanced model architectures",
-  "Cinematic colour grading",
-  "Real-time 3D on the web",
+  "React",
+  "React Native",
+  "NodeJS",
 ];
 
 // Switch whole sections on or off
 export const SECTIONS = { recognition: true };
 
-
 // Visit counter (GoatCounter)
-export const ANALYTICS = { goatcounter: 'riviru' };
+export const ANALYTICS = { goatcounter: "riviru" };
